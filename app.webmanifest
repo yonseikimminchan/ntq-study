@@ -1,0 +1,17 @@
+{
+ "id": "./",
+ "name": "국가기술자격 통합 학습실",
+ "short_name": "기술자격 학습실",
+ "description": "기능사 6종·산업기사 7종 필기 CBT 학습 앱",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#102a43",
+ "theme_color": "#102a43",
+ "icons": [
+  {"src": "icons/192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icons/512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icons/mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

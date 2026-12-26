@@ -1,0 +1,14 @@
+.appbar{background:var(--paper);border-bottom:1px solid var(--line)}
+.appbar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:8px}
+.appbar p{margin:0;flex:1 1 260px;font-size:15px}
+.appbar .btn{padding:6px 14px;font-size:14.5px}
+button.sync{background:none;border:0;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff55}
+.ph{font-size:20px;margin-bottom:10px}
+.more{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+.more summary::before{content:"＋";margin-right:8px;color:var(--mut)}.more[open] summary::before{content:"－"}
+.pv{margin-top:24px;max-width:75ch}.pv h4{font-size:16.5px;margin:16px 0 4px}.pv p,.pv ul{margin:0 0 6px}
+.gform .ck1{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;min-height:36px}
+.gform .ck1 input{margin-top:3px}
+.ermsg{margin:0;color:var(--ng);min-height:1.4em}
+.stp{padding-left:1.3em;margin:0 0 8px}.stp li{margin:.35em 0}

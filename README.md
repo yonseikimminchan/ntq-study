@@ -1,1 +1,44 @@
-# ntg-study
+# 국가기술자격 통합 학습실
+
+2027년 1~3월 기능사 6종·산업기사 7종 필기를 준비하는 설치형 웹앱입니다.
+
+- 앱 주소: https://yonseikimminchan.github.io/ntq-study/
+- 홈 화면에 추가하면 인터넷 없이도 볼 수 있습니다.
+- 로그인하면 기기끼리 학습 기록이 이어집니다.
+
+비밀번호, 서비스 계정 키, 개인정보는 이 저장소에 올리지 마세요. `src/config.json`의 Firebase 값은 공개해도 되는 식별자이고, 기록은 `firestore.rules`가 지킵니다.
+
+## 고치는 곳
+
+| 무엇을 | 어디서 |
+| --- | --- |
+| 문항, 학습지, OX, 카드 | `src/content/1-elec.txt`, `2-it.txt`, `3-safe.txt` |
+| 비교표 | `src/content/compare.json` |
+| 화면과 기능(공통) | `src/app/app.js`, `src/app/page.html` |
+| 계정·오프라인·업데이트(웹앱 전용) | `src/app/store-web.js`, `src/app/web.js`, `src/app/web.css` |
+| Firebase 연결값, 문의처 | `src/config.json` |
+
+`index.html`, `data/`, `files.json`은 자동으로 만들어지므로 직접 고치지 않습니다.
+문항 앞의 `#001` 같은 번호와 `src/content/order.json`은 학습 기록과 이어져 있으니 바꾸지 않습니다. 새 항목은 번호 없이 적으면 빌드할 때 번호가 붙습니다.
+
+## 새 판 내기
+
+```
+python3 src/build.py --note "무엇이 바뀌었는지 한 줄"
+python3 src/test/offline_update.py
+python3 src/test/account_sync.py
+git add -A && git commit -m "…" && git push
+```
+
+`main`에 올리면 GitHub Pages가 게시합니다. 설치된 앱은 열려 있을 때와 다시 열 때 `files.json`을 보고 바뀐 파일만 받은 뒤 ‘새 내용이 준비됐습니다’를 띄웁니다. `--note`에 적은 문장이 그 알림에 나옵니다.
+Claude 아티팩트용 단일 HTML이 필요하면 `--artifact 파일이름`을 붙입니다.
+
+## 처음 연결하기
+
+1. GitHub: 저장소의 Settings → Pages에서 Deploy from a branch, `main`, `/ (root)`를 고릅니다.
+2. Firebase: 새 프로젝트를 만들고 웹 앱을 등록해 `firebaseConfig` 값을 `src/config.json`의 `firebase`에 넣습니다.
+3. Authentication에서 이메일/비밀번호 로그인을 켜고, 승인된 도메인에 `yonseikimminchan.github.io`를 넣습니다.
+4. Firestore 데이터베이스를 만들고 규칙 탭에 `firestore.rules` 내용을 붙여 넣어 게시합니다.
+5. 다시 빌드해 올리면 앱의 ‘계정·앱’에 로그인 화면이 나타납니다.
+
+글꼴은 SIL Open Font License를 따릅니다(`fonts/OFL.txt`). `fb.js`는 Firebase JS SDK(Apache-2.0)를 묶은 파일입니다.
