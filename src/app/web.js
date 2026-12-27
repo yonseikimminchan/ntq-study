@@ -5,7 +5,7 @@ const APP = {ok:'serviceWorker' in navigator && 'caches' in window && !!(window.
 const inst = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let askInst = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); askInst = e; bar(); if (st.view === 'me') render(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); askInst = e; bar(); meDraw(); });
 addEventListener('appinstalled', () => { askInst = null; bar(); });
 const mCache = () => caches.open('ntq-meta'), fCache = () => caches.open('ntq-files');
 const readM = async n => { const r = await (await mCache()).match(HOME + n); return r ? r.json() : null; };
@@ -16,7 +16,7 @@ const mb = n => (n / 1048576).toFixed(1) + 'MB';
 /* 지금 화면에 떠 있는 판(NTQ_CONF.v)을 오프라인에서 쓸 판으로 정한다 */
 async function useNow(m){ if (!APP.act || APP.act.v !== m.v){ await writeM('__active', m); APP.act = m; navigator.serviceWorker.controller?.postMessage('fresh'); } if (APP.next){ await (await mCache()).delete(HOME + '__next'); APP.next = null; } }
 async function appInit(){
-  try { if (sessionStorage.getItem('ntq-res')){ sessionStorage.removeItem('ntq-res'); if (st.view === 'exam') A.resume(); } } catch(e){} // 시험을 풀다가 새 판을 적용했으면 바로 이어서 연다
+  try { if (sessionStorage.getItem('ntq-res')){ sessionStorage.removeItem('ntq-res'); resumeRun(); } } catch(e){} // 시험을 풀다가 새 판을 적용했으면 바로 이어서 연다
   if (!APP.ok) return;
   navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(async () => { if (!(await navigator.serviceWorker.getRegistration().catch(() => null))){ APP.ok = false; paintApp(); } });
   APP.act = await readM('__active').catch(() => null); APP.next = await readM('__next').catch(() => null);
@@ -75,32 +75,33 @@ function acctH(){
   ${St.relog ? '' : '<p class="mut" style="font-size:14px">가입하지 않아도 모든 자료를 볼 수 있습니다. 그때는 기록이 이 기기에만 남습니다.</p>'}`;
 }
 function me(){
-  const C = NTQ_CONF.contact;
-  app.innerHTML = `<div class="sec-h"><h2>계정·앱</h2><p>로그인하면 어느 기기에서든 이어서 공부할 수 있습니다</p></div>
-  <div class="grid g2" style="align-items:start"><div class="panel"><h3 class="ph">계정</h3>${acctH()}</div><div class="panel"><h3 class="ph">업데이트와 오프라인</h3><div id="appst">${appH()}</div></div>
+  const C = NTQ_CONF.contact, el = $('meroot'); if (!el) return;
+  el.innerHTML = `<h2 class="text-2xl">계정·앱</h2><p class="mut mb-4">로그인하면 어느 기기에서든 이어서 공부할 수 있습니다</p>
+  <div class="grid gap-4 md:grid-cols-2 items-start"><div class="panel"><h3 class="ph">계정</h3>${acctH()}</div><div class="panel"><h3 class="ph">업데이트와 오프라인</h3><div id="appst">${appH()}</div></div>
   <div class="panel"><h3 class="ph">앱 설치</h3>${instH()}</div>
-  <div class="panel"><h3 class="ph">Claude 아티팩트의 기록 가져오기</h3><p class="mut">아티팩트의 문제은행 허브에서 <b>내 학습 기록 → 복사</b>를 누른 뒤 여기에 붙여 넣으세요. 지금 기록과 합쳐집니다.</p><textarea class="fld" id="recin" rows="4" aria-label="학습 기록 붙여넣기" placeholder='{"ntqBackup": … }'></textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-a="recget">기록 합치기</button></div></div></div>
+  <div class="panel"><h3 class="ph">Claude 아티팩트의 기록 가져오기</h3><p class="mut">아티팩트의 문제은행 허브 → 백업과 기록에서 <b>전체 백업 복사</b>를 누른 뒤 여기에 붙여 넣으세요. 지금 기록과 합쳐집니다.</p><textarea class="fld" id="recin" rows="4" aria-label="학습 기록 붙여넣기" placeholder='{"ntqBackup": … }'></textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-a="recget">기록 합치기</button></div></div></div>
   <details class="more pv" id="pv"><summary>개인정보 안내</summary><p>시행일 ${esc(C.since)}</p>
   <h4>무엇을 왜 저장하나요</h4><ul><li>이메일, 비밀번호: 로그인과 비밀번호 재설정</li><li>문제 풀이 결과, 회독·즐겨찾기 표시, 메모, 시험일, 직접 넣은 문제: 기기 사이에서 기록 이어 쓰기</li><li>접속 IP와 브라우저 정보: Google이 로그인 보안을 위해 자동으로 기록</li></ul>
   <h4>언제까지 보관하나요</h4><p>계정을 지울 때까지 보관합니다. ‘계정 지우기’를 누르면 바로 지워지고, Google의 백업에서는 180일 안에 지워집니다. 접속 IP 기록은 몇 주 동안 남습니다.</p>
   <h4>누가 처리하나요</h4><p>저장과 로그인은 Google의 Firebase에 맡깁니다. 로그인 정보는 가입하고 로그인할 때 인터넷으로 <b>미국</b>에 있는 Google 서버에 보내져 위 기간 동안 보관됩니다. 그 밖의 곳에는 주지 않습니다. 비밀번호는 암호화된 형태로만 저장되어 운영자도 알 수 없고, 메모와 학습 기록은 다른 이용자가 볼 수 없습니다.</p>
   <h4>동의하지 않으면</h4><p>동의하지 않아도 됩니다. 가입하지 않고 이 기기에서만 쓸 수 있습니다.</p>
-  <h4>내 권리</h4><p>문제은행 허브의 ‘내 학습 기록’에서 기록을 받아 보고, 앱에서 고치거나 지울 수 있습니다. 만 14세 미만은 가입할 수 없습니다. 메모에는 주민등록번호 같은 민감한 정보를 적지 마세요.</p>
+  <h4>내 권리</h4><p>문제은행 허브의 ‘백업과 기록’에서 기록을 받아 보고, 앱에서 고치거나 지울 수 있습니다. 만 14세 미만은 가입할 수 없습니다. 메모에는 주민등록번호 같은 민감한 정보를 적지 마세요.</p>
   <h4>운영자와 문의</h4><p>${esc(C.name)}, <a href="mailto:${esc(C.email)}">${esc(C.email)}</a></p></details>`;
   sync();
 }
-VIEWS.me = me;
-Object.assign(A, {
-  gome: () => goto('me'), guest: () => takeGuest(), appgo: () => { flush(); try { if (st.run) sessionStorage.setItem('ntq-res', '1'); } catch(e){} location.reload(); }, appchk: () => getApp(true), barx: () => { $('appbar').hidden = true; if (!APP.next && !St.relog) lsS('ntq-noi', 1); },
-  insgo: async () => { if (!askInst) return; askInst.prompt(); await askInst.userChoice; askInst = null; render(); }, pvgo: () => { const e = $('pv'); e.open = true; e.scrollIntoView({block:'start'}); },
+const A = {
+  gome: () => { location.hash = 'me'; }, guest: () => takeGuest(), appgo: () => { flush(); try { if (st.run) sessionStorage.setItem('ntq-res', '1'); } catch(e){} location.reload(); }, appchk: () => getApp(true), barx: () => { $('appbar').hidden = true; if (!APP.next && !St.relog) lsS('ntq-noi', 1); },
+  insgo: async () => { if (!askInst) return; askInst.prompt(); await askInst.userChoice; askInst = null; meDraw(); }, pvgo: () => { const e = $('pv'); e.open = true; e.scrollIntoView({block:'start'}); },
   amode: (b, d) => { const em = $('acem').value; st.am = d.k; me(); $('acem').value = em; }, syncgo: () => syncNow(true),
   pwreset: async () => { const e = $('acem').value.trim(), m = $('acmsg'); if (!e) return void (m.textContent = '이메일을 먼저 적어 주세요.'); try { await fbLoad(); await fb.reset(e); m.textContent = '가입한 이메일이면 비밀번호를 바꾸는 메일이 갑니다. 스팸함도 확인해 주세요.'; } catch(x){ m.textContent = ferr(x); } },
   outgo: async b => { if (!St.relog) await syncNow(); if (Object.keys(St.dirty).length && !sure(b, '저장 안 된 기록이 있습니다. 그래도 로그아웃')) return; leave(); try { if (fb) await fb.signOut(); } catch(e){} },
   recget: () => { let d; try { d = JSON.parse($('recin').value.trim()).ntqBackup; } catch(e){} if (!d || typeof d !== 'object') return toast('기록 내용이 맞지 않습니다. 처음부터 끝까지 복사했는지 확인해 주세요.'); const n = joinAll(d); afterLoad(); syncNow(); toast(`기록 ${n}개를 합쳤습니다.`); }
-});
-function leave(){ const u = St.uid; St.uid = null; St.relog = false; clearTimeout(svT); svT = 0; clearTimeout(pT); if (u) lsS(skey(u), null); lp.set('run', null); st.run = st.drill = st.res = null; St.load(null); afterLoad(); bar(); }
-app.addEventListener('submit', async ev => {
-  const f = ev.target; if (!/^(acform|pwform|delform)$/.test(f.id)) return; const b = f.querySelector('[type=submit]'); b.disabled = true;
+};
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b, b.dataset); });
+const WEB = {me, bar};
+function leave(){ const u = St.uid; St.uid = null; St.relog = false; clearTimeout(svT); svT = 0; clearTimeout(pT); if (u) lsS(skey(u), null); dropRun(); St.load(null); afterLoad(); bar(); meDraw(); }
+document.addEventListener('submit', async ev => {
+  const f = ev.target; if (!/^(acform|pwform|delform)$/.test(f.id)) return; ev.preventDefault(); const b = f.querySelector('[type=submit]'); b.disabled = true;
   try {
     if (f.id === 'acform'){
       const e = $('acem').value.trim(), p = $('acpw').value, up = st.am === 'up' && !St.relog; $('acmsg').textContent = '';

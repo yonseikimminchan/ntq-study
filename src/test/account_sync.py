@@ -2,7 +2,7 @@
 import subprocess,shutil,os,time,re,sys,json,tempfile
 from playwright.sync_api import sync_playwright
 T=os.path.dirname(os.path.abspath(__file__)); R=os.path.dirname(os.path.dirname(T)); TMP=tempfile.mkdtemp(); SH=os.environ.get('SHOTS',TMP)
-S=TMP+'/site2'; shutil.rmtree(S,ignore_errors=True); shutil.copytree(R,S+'/ntq-study',ignore=shutil.ignore_patterns('.git'))
+S=TMP+'/site2'; shutil.rmtree(S,ignore_errors=True); shutil.copytree(R,S+'/ntq-study',ignore=shutil.ignore_patterns('.git','node_modules')); os.symlink(R+'/node_modules',S+'/ntq-study/node_modules')
 c=json.load(open(S+'/ntq-study/src/config.json')); c['firebase']={'apiKey':'x','projectId':'x'}; json.dump(c,open(S+'/ntq-study/src/config.json','w'),ensure_ascii=False)
 shutil.copy(T+'/mock-fb.js',S+'/ntq-study/fb.js'); r=subprocess.run([sys.executable,S+'/ntq-study/src/build.py'],capture_output=True,text=True); assert r.returncode==0,r.stderr
 sv=subprocess.Popen([sys.executable,T+'/srv.py',S,'8124']); time.sleep(.7); U='http://127.0.0.1:8124/ntq-study/'
@@ -31,11 +31,11 @@ try:
   with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox'])
     def dev(w=1280):
-        cx=b.new_context(viewport={'width':w,'height':900},service_workers='block'); cx.route('**/__db/**',db); g=cx.new_page(); g.on('pageerror',lambda e:errs.append(str(e))); g.goto(U); g.wait_for_selector('.certcard'); return cx,g
+        cx=b.new_context(viewport={'width':w,'height':900},service_workers='block'); cx.route('**/__db/**',db); g=cx.new_page(); g.on('pageerror',lambda e:errs.append(str(e))); g.goto(U); g.wait_for_selector('#shell'); return cx,g
     def go(g,v): g.evaluate(f"location.hash='{v}'"); g.wait_for_timeout(200)
     def ox(g,n,k='O'):
-        go(g,'drill'); g.locator('#drillform button[type=submit], #drillform .btn.pri').first.click(); g.wait_for_timeout(150)
-        for i in range(n): g.locator(f'[data-a=dans][data-k={k}]').click(); g.wait_for_timeout(60); g.locator('#dnext').click(); g.wait_for_timeout(60)
+        go(g,'drill'); g.get_by_role('button',name='지문 시작하기').click(); g.wait_for_timeout(150)
+        for i in range(n): g.keyboard.press('ArrowRight' if k=='O' else 'ArrowLeft'); g.wait_for_timeout(80); g.keyboard.press(' '); g.wait_for_timeout(80)
     docs=lambda g,k:g.evaluate(f"JSON.parse(localStorage.getItem('{k}')||'{{}}').docs||{{}}")
     nx=lambda D:sum(len(v) for k,v in D.items() if k.startswith('ox-'))
     cA,A=dev(); ox(A,4); A.wait_for_timeout(200); g0=docs(A,'ntq-g'); ok(nx(g0)==4,f'로그인 전 OX 4개 기기에 저장 ({nx(g0)})')
@@ -46,7 +46,7 @@ try:
     cB,B=dev(375); go(B,'me'); B.fill('#acem','t@example.com'); B.fill('#acpw','wrongpass'); B.click('#acform [type=submit]'); B.wait_for_timeout(300); print('틀린 비번:',B.inner_text('#acmsg'))
     B.fill('#acpw','testpass1'); B.click('#acform [type=submit]'); B.wait_for_timeout(900); ok(nx(docs(B,'ntq-u-u1'))==4,'다른 기기에서 로그인하면 기록이 보임')
     # 동시에 따로 공부
-    cB.set_offline(True); ox(B,3,'X'); print('sync B 오프라인:',B.inner_text('#sync')); go(A,'study'); A.locator('[data-a=fav]').first.click(); A.wait_for_timeout(150); go(A,'me'); A.click('[data-a=syncgo]'); A.wait_for_timeout(500)
+    cB.set_offline(True); ox(B,3,'X'); print('sync B 오프라인:',B.inner_text('#sync')); go(A,'study'); A.locator('main [aria-label$="넣기"]').first.click(); A.wait_for_timeout(150); go(A,'me'); A.click('[data-a=syncgo]'); A.wait_for_timeout(500)
     cB.set_offline(False); B.wait_for_timeout(300); go(B,'me'); B.click('[data-a=syncgo]'); B.wait_for_timeout(700); A.click('[data-a=syncgo]'); A.wait_for_timeout(700)
     a,bb=docs(A,'ntq-u-u1'),docs(B,'ntq-u-u1'); ok(nx(a)==nx(bb) and nx(a)>=5,f'따로 푼 기록이 양쪽에 합쳐짐 A{nx(a)} B{nx(bb)}'); ok(a['prog']['f']==bb['prog']['f'] and len(bb['prog']['f'])==1,'즐겨찾기도 전달'); ok(json.dumps({k:v for k,v in a.items() if k!='prog'},sort_keys=True)==json.dumps({k:v for k,v in bb.items() if k!='prog'},sort_keys=True),'두 기기 기록이 같음')
     A.reload(); A.wait_for_selector('#acform, #mesync'); A.wait_for_timeout(500); ok(A.locator('#mesync').count()==1,'새로고침해도 로그인 유지')

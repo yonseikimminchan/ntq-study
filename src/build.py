@@ -1,211 +1,194 @@
 #!/usr/bin/env python3
 """국가기술자격 통합 학습실 빌드.
+  npm install                                              → 처음 한 번(화면을 묶는 도구)
   python3 src/build.py --note "무엇이 바뀌었는지 한 줄"     → 웹앱 파일(index.html, data/, files.json)을 새로 만든다
   python3 src/build.py --artifact ../artifact.html         → Claude 아티팩트용 단일 HTML도 함께 만든다
-내용은 src/content/ 에서, 화면과 기능은 src/app/ 에서 고친다. 문항에 붙은 #번호는 학습 기록과 이어져 있으므로 바꾸지 않는다."""
-import json,re,random,sys,os,hashlib,argparse,datetime,importlib.util
+내용은 src/content/, 화면과 기능은 src/app/App.jsx 에서 고친다.
+문항에 붙은 #번호와 src/content/order.json은 학습 기록과 이어져 있으므로 바꾸지 않는다."""
+import json,re,random,sys,os,hashlib,argparse,datetime,subprocess,importlib.util
 from collections import Counter
 SRC=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(SRC); C=os.path.join(SRC,'content'); P=os.path.join(SRC,'app')
-ap=argparse.ArgumentParser(); ap.add_argument('--note',default=''); ap.add_argument('--artifact',default=''); AR=ap.parse_args()
+ap=argparse.ArgumentParser(); ap.add_argument('--note',default=''); ap.add_argument('--artifact',default=''); ap.add_argument('--data-only',action='store_true'); AR=ap.parse_args()
 rd=lambda *p:open(os.path.join(*p),encoding='utf-8').read()
 def wr(t,*p):
     f=os.path.join(*p); os.makedirs(os.path.dirname(f),exist_ok=True); open(f,'w',encoding='utf-8').write(t)
-CL={'elec':['electronics-tech','embedded-tech','elec-ie','electronics-ie','semicon-ie'],'it':['infodev-tech','webdesign-tech','infoproc-ie','infosec-ie'],'safe':['hazmat-tech','print3d-tech','arch-ie','safety-ie']}
-T1=dict(round='기능사 제1회',org='한국산업인력공단(큐넷)',apply=['2027-01-05','2027-01-08'],window=['2027-01-19','2027-01-23'],announce='2027-01-29')
-I1=dict(round='산업기사 제1회',org='한국산업인력공단(큐넷)',apply=['2027-01-18','2027-01-21'],window=['2027-02-12','2027-03-02'],announce='2027-03-10')
-K1=dict(round='정보보안 제1회',org='한국방송통신전파진흥원(KCA)',apply=['2027-01-25','2027-01-28'],window=['2027-02-10','2027-03-05'],announce='2027-03-12')
-S2=dict(round='산업기사 제2회',org='한국산업인력공단(큐넷)',apply=['2027-04-12','2027-04-15'],window=['2027-05-07','2027-05-26'],announce='2027-06-02')
-def c(i,name,short,n,t,base,rounds,subs,note=''):
-    cl=next(k for k,v in CL.items() if i in v); lv='산업기사' if i.endswith('-ie') else '기능사'
-    return dict(id=i,name=name,short=short,level=lv,cluster=cl,examDate=base['window'][0],timeLimitMin=t,passAvg=60,failMinPerSubject=40 if lv=='산업기사' else 0,targetQuestions=n,priorLevel='normal',subjects=subs,**base,rounds=rounds,note=note)
-certs=[
- c('electronics-tech','전자기능사','전자',60,60,T1,'1·3·4회',['전기전자공학','전자계산기일반','전자측정','전자기기 및 음향영상기기'],'2027년 새 출제기준 적용(용어·소폭 변경). 네 영역은 학습용 구분입니다.'),
- c('embedded-tech','임베디드기능사','임베디드',60,60,T1,'1·2·4회',['전자회로 설계','디지털 논리회로','프로그램 구현'],'2026년 전자계산기기능사에서 이름과 과목이 바뀌었습니다.'),
- c('infodev-tech','정보기기운용기능사','정보기기',60,60,T1,'1·2·4회',['네트워크 구성','정보기기 유지보수','정보기기 설치운영'],'2026년 필기 과목이 전면 개편되어 그 전 기출은 범위가 다릅니다.'),
- c('webdesign-tech','웹디자인개발기능사','웹디자인',60,60,T1,'1·2·3·4회',['디자인 일반','웹그래픽·UI 디자인','웹페이지 제작·구현'],'세 영역은 학습용 구분입니다. 공식 과목명은 큐넷 출제기준에서 확인하세요.'),
- c('hazmat-tech','위험물기능사','위험물',60,60,T1,'1·2·3·4회',['화재 및 소화','위험물의 성질·취급','안전관리 법령'],'공식 과목은 ‘위험물의 성질 및 안전관리’ 한 과목이며 세 영역은 학습용 구분입니다.'),
- c('print3d-tech','3D프린터운용기능사','3D프린터',60,60,T1,'1·2·3·4회',['데이터 생성','3D프린터 설정','제품출력 및 안전관리']),
- c('elec-ie','전기산업기사','전기',100,150,I1,'1·2·3회',['전기자기학','전력공학','전기기기','회로이론','전기설비기술기준'],'2027년 새 출제기준 적용(용어·소폭 변경). 산업기사에는 제어공학이 없습니다.'),
- c('electronics-ie','전자산업기사','전자(산기)',80,120,I1,'1·2·3회',['디지털응용회로','전자회로설계','전자회로구현설계','전자회로측정'],'2027년 새 출제기준 적용(일부 변경, 과목 수·문항 수 유지).'),
- c('infoproc-ie','정보처리산업기사','정보처리',60,90,I1,'1·2·3회',['정보시스템 기반 기술','프로그래밍 언어 활용','데이터베이스 활용'],'과목 구성과 문항 수는 공고 원문과 대조하지 못했습니다. 접수 전에 큐넷 출제기준을 확인하세요.'),
- c('infosec-ie','정보보안산업기사','정보보안',80,120,K1,'1·2·4회',['시스템 보안','네트워크 보안','애플리케이션 보안','정보보안 일반'],'큐넷이 아니라 KCA 자격검정(cq.or.kr)에서 접수합니다. 회차는 정보보안 분야 공통 일정입니다. 과목 구성과 문항 수는 공고 원문과 대조하지 못했습니다.'),
- c('arch-ie','건축산업기사','건축',60,90,I1,'1·2·3회',['건축계획 및 설비','건축시공','건축구조'],'2027년부터 5과목에서 3과목으로 바뀌었습니다. 문항 수와 시간은 과목당 20문항·30분으로 계산한 값입니다.'),
- c('safety-ie','산업안전산업기사','산업안전',80,120,I1,'1·2·3회',['산업재해 예방 및 안전보건교육','인간공학 및 위험성 평가·관리','기계·기구 및 건설공사 안전관리','전기 및 화학설비 안전관리'],'2027년부터 5과목에서 4과목으로 바뀌며 기계와 건설 분야가 합쳐졌습니다.'),
- c('semicon-ie','반도체커스텀레이아웃산업기사','반도체',60,90,S2,'2회만',['반도체공학','반도체 회로 설계','집적회로 설계'],'2027년에는 제2회에만 시행합니다. 1~3월에는 필기시험이 없습니다.'),
-]
-order=CL['elec']+CL['it']+CL['safe']; certs.sort(key=lambda x:order.index(x['id']))
-CB={x['id']:x for x in certs}
-GS={'electronics-tech':[0,0,0,0],'embedded-tech':[2,1,2,2],'elec-ie':[0,2,1,4],'electronics-ie':[1,0,1,3],'semicon-ie':[0,1,2,2],'infodev-tech':[0,0,0,1],'webdesign-tech':[2,2,2,0],'infoproc-ie':[1,2,2,0],'infosec-ie':[3,3,3,3],'hazmat-tech':[1,0,2,2],'print3d-tech':[1,1,0,1],'arch-ie':[2,1,0,0],'safety-ie':[0,2,2,3]}
+CF=json.loads(rd(C,'certs.json')); certs=CF['certs']; CB={x['id']:x for x in certs}; PACK=CF['packs']; SCH=CF['schedule']
+SHARE={}
+for a,sa,b,sb in CF['share']: SHARE.setdefault((a,sa),[]).append(dict(certId=b,subject=sb))
+# 빈출유형 문항의 과목(기존 자료)
+GS={'electronics-tech':[0,0,0,0],'embedded-tech':[2,1,2,2],'elec-ie':[0,2,1,4],'electronics-ie':[1,0,1,3],'infodev-tech':[0,0,0,1],'webdesign-tech':[2,2,2,0],'infoproc-ie':[1,2,2,0],'infosec-ie':[3,3,3,3],'hazmat-tech':[1,0,2,2],'print3d-tech':[1,1,0,1],'arch-ie':[2,1,0,0],'safety-ie':[0,2,2,3]}
 NOS={};SEEN=set()
-for _f in os.listdir(C):
-    if _f.endswith('.txt'):
-        _c=None
-        for _l in rd(C,_f).split('\n'):
-            if _l.startswith('=== '): _c=_l[4:].strip()
-            _m=re.match(r'^(\?!?g?!?|%%|ox|cd)#(\d+) ',_l)
-            if _m: NOS.setdefault(_c+('g' if 'g' in _m[1] else {'%%':'%','ox':'o','cd':'c'}.get(_m[1],'m')),set()).add(_m[2])
-exams=[];gich=[];guides=[];oxs=[];cards=[]
-bad=[]
-POS={0:0,1:0,2:0,3:0}
+KIND=lambda t:'g' if 'g' in t else {'%%':'%','ox':'o','cd':'c'}.get(t,'m')
+FILES=sorted(x for x in os.listdir(C) if x.endswith('.txt'))
+for f in FILES:
+    c=None
+    for l in rd(C,f).split('\n'):
+        if l.startswith('=== '): c=l[4:].strip()
+        m=re.match(r'^(\?!?g?!?|%%|ox|cd)#(\d+) ',l)
+        if m: NOS.setdefault(c+KIND(m[1]),set()).add(int(m[2]))
+questions=[];guides=[];oxs=[];cards=[];bad=[];POS={0:0,1:0,2:0,3:0}
 OF=os.path.join(C,'order.json'); ORDER=json.load(open(OF)) if os.path.exists(OF) else {}
 def num(s):
     m=re.fullmatch(r'([+-]?\d+(?:\.\d+)?)\s*(\D*)',s.strip())
     return (float(m[1]),m[2].strip()) if m and '^' not in s else None
-def finish(q,neg,cid,sname,qid):
-    ops=q.pop('ops')
-    if len(ops)!=4 or sum(o[0] for o in ops)!=1 or not ops[0][0]: bad.append((cid,q['q'],'options'))
+def subj_ok(c,s): return c in PACK or s in CB[c]['subjects']
+def finish(q,cid,sname,qid,src):
+    ops=q['ops']; neg=q['neg']; bx=q['bx']
+    if len(ops)!=4 or sum(o[0] for o in ops)!=1 or not ops[0][0] or len({o[1] for o in ops})!=4: bad.append((cid,q['q'],'선지'))
+    if not q['q'] or not q['x']: bad.append((cid,q['tp'],'문제·해설 없음'))
     if qid in ORDER and len(ORDER[qid])==len(ops): ops=[ops[int(k)] for k in ORDER[qid]]
     else:
-        src=list(ops); ns=[num(o[1]) for o in ops]; rng=random.Random(qid)
-        if all(ns) and len({n[1] for n in ns})==1: ops.sort(key=lambda o:num(o[1])[0])
+        o0=list(ops); ns=[num(o[1]) for o in ops]; rng=random.Random(qid)
+        if all(ns) and len({n[1] for n in ns})==1: ops=sorted(ops,key=lambda o:num(o[1])[0])
         else:
             good,rest=ops[0],ops[1:]; rng.shuffle(rest); lo=min(POS.values()); at=rng.choice([k for k,v in POS.items() if v==lo]); rest.insert(at,good); ops=rest
-        ORDER[qid]=''.join(str(src.index(o)) for o in ops)
-    POS[[o[0] for o in ops].index(True)]+=1
-    r=dict(id=qid,cert=cid,subject=sname,refs=q['refs'],tp=q['tp'],q=q['q'],b=[],o=[o[1] for o in ops],e=[o[2] for o in ops],
-      ej=[('X' if o[0] else 'O') if neg else ('O' if o[0] else 'X') for o in ops],bx=[],a=[o[0] for o in ops].index(True),aa=None,
-      difficulty=q['d'],stars=q['s'],trapTag=q['trap'],x=q['x'],isSample=True)
+        ORDER[qid]=''.join(str(o0.index(o)) for o in ops)
+    a=[o[0] for o in ops].index(True); POS[a]+=1
+    r=dict(id=qid,certId=cid,subject=sname,refs=q['refs'],topic=q['tp'],source=src,isSample=True,difficulty=q['d'],frequencyStars=q['s'],type='mcq',stem=q['q'],
+      choices=[o[1] for o in ops],choiceExplanations=[o[2] for o in ops],choiceOX=None if bx else [('X' if o[0] else 'O') if neg else ('O' if o[0] else 'X') for o in ops],
+      answerIndex=a,acceptedAnswers=None,explanation=q['x'],trapTag=q['trap'])
+    if bx: r['boxItems']=[f'{b[0]}. {b[2]}' for b in bx]; r['boxJudgements']=[[b[0],b[1],b[3]] for b in bx]
     if neg: r['neg']=True
+    al=SHARE.get((cid,sname))
+    if al: r['alsoFor']=al
     return r
-for f in sorted(x for x in os.listdir(C) if x.endswith('.txt')):
-    cid=None;sub=None;cur=None;gd=None
+for f in FILES:
+    lines=rd(C,f).split('\n'); todo=[]; cid=sub=cur=gd=None; QS=[]
     def take(k,no,ln):
         '''번호가 있으면 그대로, 없으면 새 번호를 매기고 원본 줄에 적어 둔다'''
-        u=used.setdefault(k,{int(x) for x in NOS.get(k,())})
+        u=NOS.setdefault(k,set())
         if no: n=int(no)
         else: n=max(u|{0})+1; todo.append((ln-1,n)); u.add(n)
         if (k,n) in SEEN: sys.exit(f'{f}:{ln} 번호 {n}이 겹칩니다')
         SEEN.add((k,n)); return n
-    lines=rd(C,f).split('\n'); used={}; todo=[]
-    store={}
     for ln,l in enumerate(lines,1):
         if not l.strip(): continue
-        if l.startswith('=== '): cid=l[4:].strip(); store[cid]=dict(subs=[],g=[]); cur=gd=None; continue
-        S=store[cid]
+        def die(m): sys.exit(f'{f}:{ln} {m}: {l[:80]}')
+        if l.startswith('=== '):
+            cid=l[4:].strip(); cur=gd=None; gn=0
+            if cid not in CB and cid not in PACK: die('모르는 종목')
+            continue
         if l.startswith('## '):
-            k,n,s=[x.strip() for x in l[3:].split('|')]; sub=dict(key=k,name=n,session=s,qs=[]); 
-            if n!='빈출유형': S['subs'].append(sub); assert n in CB[cid]['subjects'],(cid,n)
-            cur=None; continue
+            sub=l[3:].split('|')[1].strip(); cur=None
+            if sub!='빈출유형' and not subj_ok(cid,sub): die('모르는 과목')
+            continue
         m=re.match(r'^\?(!?g?!?)(?:#(\d+))? (.+)$',l)
         if m:
-            p=[x.strip() for x in m[3].split('|')]; assert len(p)==5,(f,ln,l)
-            cur=dict(tp=p[0],refs=[x.strip() for x in p[1].split(',')],d=int(p[2]),s=int(p[3]),trap=p[4],q='',ops=[],x='',neg='!' in m[1],no=take(cid+('g' if 'g' in m[1] else 'm'),m[2],ln)); gd=None
-            (S['g'] if 'g' in m[1] else sub['qs']).append(cur); continue
-        m=re.match(r'^%%(?:#(\d+))? (.+)$',l)
+            p=[x.strip() for x in m[3].split('|')]
+            if len(p)!=5: die('문항 머리줄은 5칸이어야 합니다')
+            g='g' in m[1]; s=sub
+            if g: i=gn; gn+=1; s=CB[cid]['subjects'][GS[cid][i] if i<len(GS.get(cid,[])) else 0]
+            cur=dict(cid=cid,sub=s,g=g,tp=p[0],refs=[x.strip() for x in p[1].split(',')],d=int(p[2]),s=int(p[3]),trap=p[4],q='',ops=[],bx=[],x='',neg='!' in m[1],no=take(cid+('g' if g else 'm'),m[2],ln)); gd=None; QS.append(cur); continue
+        m=re.match(r'^%%(?:#(\d+))? ?(.+)$',l)
         if m:
-            p=[x.strip() for x in m[2].split('|')]; assert len(p)==4,(f,ln,l); assert p[0] in CB[cid]['subjects'],(cid,p[0])
-            gd=dict(id=f'gd-{cid}-{take(cid+"%",m[1],ln):02d}',cert=cid,subject=p[0],ref=p[1],stars=int(p[2]),title=p[3],body='',points=[],mnemonic='',isSample=True); guides.append(gd); cur=None; continue
+            p=[x.strip() for x in m[2].split('|')]
+            if len(p)!=4 or not subj_ok(cid,p[0]): die('학습지 머리줄')
+            gd=dict(id=f'gd-{cid}-{take(cid+"%",m[1],ln):02d}',certId=cid,subject=p[0],ref=p[1],stars=int(p[2]),title=p[3],body='',points=[],mnemonic='',isSample=True)
+            if SHARE.get((cid,p[0])): gd['alsoFor']=SHARE[(cid,p[0])]
+            guides.append(gd); cur=None; continue
         m=re.match(r'^ox(?:#(\d+))? (.+)$',l)
         if m:
-            p=[x.strip() for x in m[2].split('|')]; 
-            if len(p)!=7: print('OX fields',f,ln,len(p),l); continue
-            assert p[0] in CB[cid]['subjects'],(cid,p[0])
-            for t in p[4].split(','): 
-                if t.strip() not in p[3]: print('token miss',cid,t,'|',p[3])
-            oxs.append(dict(id=f'ox-{cid}-{take(cid+"o",m[1],ln):03d}',cert=cid,subject=p[0],ref=p[1],statement=p[3],answer=p[2]=='T',highlightTokens=[t.strip() for t in p[4].split(',')],explanation=p[5],trapType=p[6],isSample=True)); gd=cur=None; continue
+            p=[x.strip() for x in m[2].split('|')]
+            if len(p)!=7 or not subj_ok(cid,p[0]) or p[2] not in 'TF': die('OX 줄은 7칸이어야 합니다')
+            for t in p[4].split(','):
+                if t.strip() not in p[3]: die('강조어가 지문에 없습니다 '+t)
+            o=dict(id=f'ox-{cid}-{take(cid+"o",m[1],ln):03d}',certId=cid,subject=p[0],refs=[p[1]],statement=p[3],answer=p[2]=='T',highlightTokens=[t.strip() for t in p[4].split(',')],explanation=p[5],trapType=p[6],isSample=True)
+            if SHARE.get((cid,p[0])): o['alsoFor']=SHARE[(cid,p[0])]
+            oxs.append(o); gd=cur=None; continue
         m=re.match(r'^cd(?:#(\d+))? (.+)$',l)
         if m:
-            p=[x.strip() for x in m[2].split('|')]; 
-            if len(p)!=4: print('CD fields',f,ln,l); continue
-            cards.append(dict(id=f'card-{cid}-{take(cid+"c",m[1],ln):03d}',cert=cid,category=p[0],front=p[1],back=p[2],mnemonic=p[3],isSample=True)); gd=cur=None; continue
+            p=[x.strip() for x in m[2].split('|')]
+            if len(p)!=4: die('카드 줄은 4칸이어야 합니다')
+            k=dict(id=f'card-{cid}-{take(cid+"c",m[1],ln):03d}',certId=cid,category=p[0],front=p[1],back=p[2],mnemonic=p[3],isSample=True)
+            if cid in PACK: k['alsoFor']=[dict(certId=c) for c in dict.fromkeys(b for a,sa,b,sb in CF['share'] if a==cid and sa==sb)]
+            cards.append(k); gd=cur=None; continue
         if gd:
             if l.startswith('. '): gd['points'].append(l[2:])
             elif l.startswith('~ '): gd['mnemonic']=l[2:]
             else: gd['body']+=l
             continue
-        assert cur,(f,ln,l)
+        if not cur: die('어디에 속하는 줄인지 모르겠습니다')
         if l[:2] in ('+ ','- '):
-            t=l[2:].split(' :: '); assert len(t)==2,(f,ln,l); cur['ops'].append((l[0]=='+',t[0].strip(),t[1].strip()))
+            t=l[2:].split(' :: ')
+            if len(t)!=2: die('선지는 ‘내용 :: 해설’이어야 합니다')
+            cur['ops'].append((l[0]=='+',t[0].strip(),t[1].strip()))
+        elif re.match(r'^b [ㄱ-ㅎ] \|',l):
+            p=[x.strip() for x in l[2:].split('|')]
+            if len(p)!=4 or p[1] not in 'OX': die('보기 줄은 ‘기호 | O/X | 지문 | 해설’')
+            cur['bx'].append(p)
         elif l.startswith('* '): cur['x']=l[2:]
         else: cur['q']+=l.replace('\\n','\n')
     if todo:
-        for i,n in todo: lines[i]=re.sub(r'^(\?!?g?!?|%%|ox|cd) ',lambda m:f'{m[1]}#{n:03d} ',lines[i],count=1)
+        for i,n in todo: lines[i]=re.sub(r'^(\?!?g?!?|%%|ox|cd) ?',lambda m:f'{m[1]}#{n:03d} ',lines[i],count=1)
         wr('\n'.join(lines),C,f)
-    for cid,S in store.items():
-        ce=CB[cid]; subs=[]
-        for s in S['subs']:
-            qs=[]
-            for q in s['qs']: qs.append(finish(q,q['neg'],cid,s['name'],f'm1-{cid}-{q["no"]:03d}'))
-            subs.append(dict(key=s['key'],name=s['name'],session=s['session'],min=round(len(qs)*ce['timeLimitMin']/ce['targetQuestions'],1),qs=qs))
-        exams.append(dict(id=f'm1-{cid}',cert=cid,title='제1회 예시 모의고사',isSample=True,subjects=subs))
-        qs=[]
-        for i,q in enumerate(S['g']):
-            r=finish(q,q['neg'],cid,ce['subjects'][GS[cid][i] if i<len(GS[cid]) else 0],f'g1-{cid}-{q["no"]:03d}'); r=dict(n=i+1,**r); r['img']=None; qs.append(r)
-        gich.append(dict(id=f'g1-{cid}',cert=cid,g=2027,title='빈출유형 정리 (예시)',note='자주 나오는 유형을 바탕으로 새로 만든 예시 문항입니다. 실제 기출 원문이 아닙니다.',isSample=True,subjects=[dict(key='s1',session='유형',name='빈출유형',min=round(len(qs)*ce['timeLimitMin']/ce['targetQuestions'],1),qs=qs)]))
-exams.sort(key=lambda x:order.index(x['cert'])); gich.sort(key=lambda x:order.index(x['cert']))
+    for q in QS: questions.append(finish(q,q['cid'],q['sub'],f"{'g1' if q['g'] else 'm1'}-{q['cid']}-{q['no']:03d}",'빈출유형 예시' if q['g'] else '예시 문항'))
+if bad: sys.exit('문항 오류: '+str(bad))
 cmps=json.loads(rd(C,'compare.json'))
-sched=dict(start='2027-01-01',end='2027-03-31',goal='2027-03-31',
- rows=[dict(name='기능사 6종',org='큐넷 제1회',cl='safe',certs=[x['id'] for x in certs if x['level']=='기능사'],**{k:T1[k] for k in('apply','window','announce')}),
-  dict(name='산업기사 5종',org='큐넷 제1회',cl='elec',certs=['elec-ie','electronics-ie','infoproc-ie','arch-ie','safety-ie'],**{k:I1[k] for k in('apply','window','announce')}),
-  dict(name='정보보안산업기사',org='KCA 제1회',cl='it',certs=['infosec-ie'],**{k:K1[k] for k in('apply','window','announce')}),
-  dict(name='반도체커스텀레이아웃산업기사',org='큐넷 제2회만 시행',cl='elec',certs=['semicon-ie'],**{k:S2[k] for k in('apply','window','announce')})],
- phases=[dict(to='2027-01-08',t='기능사 원서접수와 학습지 1회독',d='1월 5~8일에 기능사 필기를 접수합니다. 접수 전까지는 숫자와 공식이 많은 위험물·전자부터 학습지를 읽으세요.'),
-  dict(to='2027-01-23',t='기능사 필기 집중',d='매일 OX 오늘 복습을 비우고 종목별 모의고사를 돌리세요. 1월 18~21일은 산업기사 접수 기간입니다.'),
-  dict(to='2027-02-09',t='산업기사 과락 과목 보강',d='1월 25~28일에 정보보안산업기사를 KCA에서 접수합니다. 40점이 위태로운 과목부터 학습지를 다시 읽으세요.'),
-  dict(to='2027-03-05',t='산업기사 필기 기간',d='시험 3일 전부터는 새 문항보다 오답노트와 최근 틀린 OX를 반복하세요.'),
-  dict(to='2027-03-31',t='실기 준비와 반도체 2회차 대비',d='필기에 합격한 종목은 실기를 접수하고, 5월에 필기가 있는 반도체커스텀레이아웃산업기사를 이어서 공부하세요.')])
-data={'certs':certs,'data/exams.json':exams,'data/gichul.json':gich,'guides':guides,'oxExtras':oxs,'cards':cards,'compareTables':cmps,'schedule':sched,
- 'meta':dict(version='1.0',basis='2026-12-26',source='한국산업인력공단 공고 제2026-195호(2027년도 국가기술자격검정 시행공고), KCA 2027년도 연간시험일정')}
-ids=[q['id'] for e in exams+gich for s in e['subjects'] for q in s['qs']]; assert len(ids)==len(set(ids))
-if bad: sys.exit('선지 오류: '+str(bad))
 wr(json.dumps(ORDER,ensure_ascii=False,indent=0),OF)
-print('종목',len(certs),'문항',len(ids),'학습지',len(guides),'OX',len(oxs),'카드',len(cards),'비교표',len(cmps),'정답 분포',sorted(Counter(q['a'] for e in exams+gich for s in e['subjects'] for q in s['qs']).items()))
+HAN=re.compile(r'[\u3400-\u9fff\uf900-\ufaff]')
+for k in (questions,guides,oxs,cards,cmps,certs):
+    for x in k:
+        if HAN.search(json.dumps(x,ensure_ascii=False)): sys.exit('한자가 들어 있습니다: '+json.dumps(x,ensure_ascii=False)[:160])
+inc=lambda x,c:x['certId']==c or any(a['certId']==c for a in x.get('alsoFor',()))
+for c in certs:
+    n=sum(inc(q,c['id']) for q in questions)
+    if n<2 or not any(inc(g,c['id']) for g in guides): sys.exit('자료가 비어 있는 종목 '+c['name'])
+print('종목',len(certs),'문항',len(questions),'학습지',len(guides),'OX 지문',len(oxs)+sum(4 if q['choiceOX'] else len(q['boxJudgements']) for q in questions),'카드',len(cards),'비교표',len(cmps),'| 정답 위치',dict(Counter(q['answerIndex'] for q in questions)))
+print('종목별(공통 단원 포함)',' '.join(f"{c['short']}{sum(inc(q,c['id']) for q in questions)}" for c in certs))
+meta=dict(appName='국가기술자격 통합 학습실',bankVersion=rd(C,'VERSION').strip(),updatedAt=datetime.date.today().isoformat(),
+  source='고용노동부 공고 제2026-518호(2027년도 국가기술자격 검정시행계획), 한국방송통신전파진흥원 2027년 시험일정, 한국정보통신자격협회 검정 안내')
+data=dict(meta=meta,certs=certs,packs=PACK,schedule=SCH,guides=guides,questions=questions,oxItems=oxs,cards=cards,compareTables=cmps)
 sp=importlib.util.spec_from_file_location('verify',os.path.join(SRC,'verify.py')); vm=importlib.util.module_from_spec(sp); sp.loader.exec_module(vm)
-if vm.check(data): sys.exit('계산 정답 검산에서 어긋난 문항이 있어 만들지 않았습니다.')
+if vm.check(questions): sys.exit('계산 정답 검산에서 어긋난 문항이 있어 만들지 않았습니다.')
+if AR.data_only: wr(json.dumps(data,ensure_ascii=False),'/tmp/ntq-data.json'); sys.exit(0)
 
-page=rd(P,'page.html'); appjs=rd(P,'app.js')
-def assemble(store,plat): 
-    for k in ('/*#STORE#*/','/*#PLATFORM#*/'): assert appjs.count(k)==1
-    return appjs.replace('/*#STORE#*/',store).replace('/*#PLATFORM#*/',plat)
+# ---- 화면 묶기: App.jsx + 저장소(store-*.js) → 스크립트, Tailwind → 스타일 ----
+BIN=os.path.join(ROOT,'node_modules','.bin'); TMP=os.path.join(ROOT,'node_modules','.ntq'); os.makedirs(TMP,exist_ok=True)
+def run(*a):
+    r=subprocess.run(a,cwd=ROOT,capture_output=True,text=True)
+    if r.returncode: sys.exit(r.stderr[-3000:])
+def bundle(kind):
+    # 저장소 절만 갈아 끼운다
+    j=rd(P,'App.jsx'); assert j.count('/*#STORE#*/')==1
+    wr(j.replace('/*#STORE#*/',rd(P,f'store-{kind}.js')+(rd(P,'web.js') if kind=='web' else '')),P,f'.{kind}.jsx'); out=os.path.join(TMP,kind+'.js')
+    try: run(os.path.join(BIN,'esbuild'),os.path.join(P,f'.{kind}.jsx'),'--bundle','--minify','--format=iife','--target=es2020,safari15','--jsx=automatic','--external:./fb.js','--define:process.env.NODE_ENV="production"','--charset=utf8','--outfile='+out)
+    finally: os.remove(os.path.join(P,f'.{kind}.jsx'))
+    return rd(out).replace('</script','<\\/script')
+def styles(kind):
+    out=os.path.join(TMP,kind+'.css'); run(os.path.join(BIN,'tailwindcss'),'-c',os.path.join(P,'tailwind.config.cjs'),'-i',os.path.join(P,'app.css'),'-o',out,'--minify'); return rd(out)
+css=styles('all'); page=rd(P,'page.html'); mini=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
+def fill(**k):
+    h=page
+    for a,b in k.items(): assert h.count(f'<!--{a}-->')==1,a; h=h.replace(f'<!--{a}-->',b)
+    return h
+DESC='기능사·기능사급·산업기사 필기를 준비하는 통합 CBT 학습실. 개념 학습지, OX 퀴즈, 실전 모의고사, 회독과 오답노트, 문제은행 확장을 한곳에서 제공합니다.'
 if AR.artifact:
-    js=json.dumps(data,ensure_ascii=False,indent=0).replace('<','\\u003c')
-    wr(page+'\n<script id="off-data" type="application/json">\n'+js+'\n</script>\n<script>\n'+assemble(rd(P,'store-artifact.js'),'')+'\n</script>\n</body>\n</html>\n',os.path.abspath(AR.artifact)); print('아티팩트용',AR.artifact)
+    js=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+    wr(fill(HEAD='<meta name="claude:search" content="기능사 20종, 기능사급 2종, 산업기사 11종의 필기를 공부하는 통합 CBT 학습실. 개념 학습지, OX 퀴즈, 큐넷형 모의고사, 회독과 오답노트, 암기카드, 문제은행 가져오기를 남색과 황동색 화면에서 쓸 수 있다.">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">',
+      CSS='<style>'+css+'</style>',BODY='<script id="off-data" type="application/json">'+js+'</script>\n<script>'+bundle('artifact')+'</script>'),os.path.abspath(AR.artifact)); print('아티팩트용',AR.artifact,round(os.path.getsize(AR.artifact)/1024),'KB')
 
 # ---- 웹앱 ----
-conf=json.loads(rd(SRC,'config.json')); W=page
-def sw(a,b,n=1):
-    global W
-    assert W.count(a)==n,(W.count(a),a[:80]); W=W.replace(a,b)
-desc='2027년 기능사 6종·산업기사 7종 필기를 준비하는 학습 앱. 출제기준 학습지, OX 반복, 큐넷형 모의고사, 기출유형 정리를 인터넷 없이도 볼 수 있습니다.'
-sw('<title>국가기술자격 技 통합 학습실</title>',f"""<title>국가기술자격 技 통합 학습실</title>
-<meta name="description" content="{desc}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+conf=json.loads(rd(SRC,'config.json'))
+ur=rd(P,'extra-range.txt')
+face=''.join(f"@font-face{{font-family:'IBM Plex Sans KR';font-weight:{w};font-display:swap;src:url(fonts/IBMPlexSansKR-{fw}.woff2) format('woff2')}}\n" for w,fw in(('400','400'),('500','500'),('600 700','700')))+f"@font-face{{font-family:'IBM Plex Sans KR';font-weight:400 500;font-display:swap;src:url(fonts/ExtraSans-400.woff2) format('woff2');unicode-range:{ur}}}\n@font-face{{font-family:'IBM Plex Sans KR';font-weight:600 700;font-display:swap;src:url(fonts/ExtraSans-700.woff2) format('woff2');unicode-range:{ur}}}\n"
+head=f"""<meta name="description" content="{DESC}">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icons/192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="기술자격 학습실">
-<meta name="theme-color" content="#102a43">""")
-W=re.sub(r'<meta name="claude:search"[^>]*>\n','',W); W,n=re.subn(r'<link [^>]*fonts\.g[^>]*>\n','',W); assert n==3
-face=''.join(f"@font-face{{font-family:'{fam}';font-weight:{w};font-display:swap;src:url(fonts/{fn}-{w}.woff2) format('woff2')}}\n" for fam,fn,ws in(('Noto Serif KR','NotoSerifKR',(500,700,900)),('IBM Plex Sans KR','IBMPlexSansKR',(400,500,700))) for w in ws)
-ur=rd(P,'extra-range.txt'); face+=''.join(f"@font-face{{font-family:'{fam}';font-weight:{w};font-display:swap;src:url(fonts/{fn}.woff2) format('woff2');unicode-range:{ur}}}\n" for fam,w,fn in(('Noto Serif KR','500 900','ExtraSerif-700'),('IBM Plex Sans KR','400 500','ExtraSans-400'),('IBM Plex Sans KR','700','ExtraSans-700')))
-sw('<style>\n/* 토큰','<style>\n'+face+'/* 토큰'); sw('</head>','<style>\n'+rd(P,'web.css')+'</style>\n</head>')
-sw('<span class="sync" id="sync" role="status">저장소 연결 중…</span>','<a href="#me" data-v="me">계정·앱</a>\n  <button class="sync" id="sync" data-a="gome">로컬 저장</button>')
-sw('<div id="ddpop" popover>','<div class="appbar" id="appbar" role="status" hidden></div>\n<div id="ddpop" popover>')
-mini=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
-core={k:data[k] for k in('certs','compareTables','schedule','meta')}; core['parts']=[x['id'] for x in certs]
-out={'data/core.json':mini(core)}
-for x in certs:
-    i=x['id']; out[f'data/{i}.json']=json.dumps({'exams':[e for e in exams if e['cert']==i],'gichul':[e for e in gich if e['cert']==i],'guides':[g for g in guides if g['cert']==i],'ox':[g for g in oxs if g['cert']==i],'cards':[g for g in cards if g['cert']==i]},ensure_ascii=False,separators=(',',':'))
+<meta name="theme-color" content="#0f2942">"""
+parts=[c['id'] for c in certs]+list(PACK)
+out={'data/core.json':mini(dict(meta=meta,certs=certs,packs=PACK,schedule=SCH,compareTables=cmps,parts=parts))}
+for i in parts: out[f'data/{i}.json']=mini({k:[x for x in v if x['certId']==i] for k,v in(('guides',guides),('questions',questions),('oxItems',oxs),('cards',cards))})
 for k,t in out.items(): wr(t,ROOT,k)
 for fn in os.listdir(os.path.join(ROOT,'data')):
     if f'data/{fn}' not in out: os.remove(os.path.join(ROOT,'data',fn))
-loader="""<script>
-{
-const CONF = %s;
-(async () => {
-  const get = async p => { const r = await fetch('data/' + p + '.json'); if (!r.ok) throw Error(p + ' ' + r.status); return r.json(); };
-  try {
-    const core = await get('core'), parts = await Promise.all(core.parts.map(get)), all = k => parts.flatMap(p => p[k]);
-    startApp({certs:core.certs, 'data/exams.json':all('exams'), 'data/gichul.json':all('gichul'), guides:all('guides'), oxExtras:all('ox'), cards:all('cards'), compareTables:core.compareTables, schedule:core.schedule, meta:core.meta}, CONF);
-  } catch(e){ console.error(e); document.getElementById('app').innerHTML = '<p class="lead">학습 자료를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.</p>'; }
-})();
-}
-</script>"""%mini({**conf,'v':'__V__'})
-W+='\n<script>\nfunction startApp(NTQ_DATA, NTQ_CONF)\n'+assemble(rd(P,'store-web.js'),rd(P,'web.js'))+'\n</script>\n'+loader+'\n</body>\n</html>\n'
+W=fill(HEAD=head,CSS='<style>'+face+css+'</style>',BODY='<script>window.NTQ_CONF='+mini({**conf,'v':'__V__'}).replace('<','\\u003c')+'</script>\n<script>'+bundle('web')+'</script>')
 h16=lambda b:hashlib.sha256(b).hexdigest()[:16]
-files=['app.webmanifest','fb.js']+sorted(out)+sorted('fonts/'+x for x in os.listdir(os.path.join(ROOT,'fonts')) if x.endswith('.woff2'))+sorted('icons/'+x for x in os.listdir(os.path.join(ROOT,'icons')))
+files=['app.webmanifest','fb.js']+sorted(out)+['fonts/'+x for x in('ExtraSans-400.woff2','ExtraSans-700.woff2','IBMPlexSansKR-400.woff2','IBMPlexSansKR-500.woff2','IBMPlexSansKR-700.woff2')]+sorted('icons/'+x for x in os.listdir(os.path.join(ROOT,'icons')))
 F={}
 for p in files:
     b=open(os.path.join(ROOT,p),'rb').read(); F[p]=[h16(b),len(b)]

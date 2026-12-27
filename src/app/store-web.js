@@ -1,11 +1,11 @@
 /* ========== 1. 저장소(웹앱): 이 기기에 먼저 저장하고, 로그인하면 Firebase와 합친다 ==========
    항목마다 고친 시각을 붙여 두므로 여러 기기에서 따로 공부해도 서로 덮어쓰지 않는다. */
-const FBC = NTQ_CONF.firebase;
+const NTQ_CONF = window.NTQ_CONF, FBC = NTQ_CONF.firebase;
 const lsJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } };
 const lsS = (k, v) => { try { v === undefined || v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ St.full = true; sync(); return false; } };
 const lp = {get:(k, d) => lsJ('ntq-' + k, d), set:(k, v) => lsS('ntq-' + k, v)};
 /* 기록 ↔ 낱개 항목 */
-const WHOLE = id => /^(n|g|bank)-/.test(id);
+const WHOLE = id => /^(n|g|bank|cmp|fc)-/.test(id);
 const toL = (id, o) => {
   if (o === undefined || o === null) return {}; if (WHOLE(id)) return {_:o}; const L = {};
   if (id === 'prog'){ Object.entries(o.r || {}).forEach(([k, v]) => L['r/' + k] = v); Object.entries(o.f || {}).forEach(([k, v]) => L['f/' + k] = v); if (o.last) L.last = o.last; return L; }
@@ -51,21 +51,19 @@ St.join = (id, R) => {
   return [ch, ahead];
 };
 const unionL = (id, A, B) => { const o = {...A}; for (const k in B) o[k] = mergeL(id, o[k], B[k]); return o; };
-const okId = id => /^(prog|hist|dates|card|(ox|q)-[\w-]+|(n|g|bank)-[\w.~:@+-]+)$/.test(id);
+const okId = id => /^(prog|hist|dates|card|cfg|day|tag|ui|log|(ox|q)-[\w-]+|(n|g|bank|cmp|fc)-[\w.~:@+-]+)$/.test(id);
 
 /* 계정과 동기화 */
 let fb = null, fbP = null, pT = 0;
 const fbLoad = () => fbP ||= import('./fb.js').then(m => { fb = m.start(FBC); fb.onUser(onUser); return fb; }).catch(e => { fbP = null; throw e; });
 const ago = t => { const m = Math.floor((Date.now() - t) / 6e4); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
 const syncT = () => St.full ? '저장 공간 부족' : !St.uid ? '로컬 저장' : St.relog ? '다시 로그인 필요' : St.busy ? '저장 중' : !navigator.onLine ? '오프라인' : St.err ? '저장 대기' : Object.keys(St.dirty).length ? '곧 저장' : '저장소 연결됨';
-function setSync(t, bad){ const el = $('sync'); if (el){ el.textContent = t; el.style.color = bad ? '#ffb4a8' : ''; } }
 function sync(){ setSync(syncT(), St.full || St.relog); const m = $('mesync'); if (m) m.textContent = syncT() + (St.last ? `, 마지막 저장 ${ago(St.last)}` : '') + (St.big ? '. 용량이 큰 문제은행은 이 기기에만 저장됩니다.' : ''); }
-const idle = () => !(st.view === 'exam' && st.run) && !(st.view === 'drill' && st.drill && st.drill.i < st.drill.ids.length) && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
 function onUser(u){
-  if (!u){ if (St.uid){ St.relog = true; sync(); bar(); if (st.view === 'me') render(); } return; }
+  if (!u){ if (St.uid){ St.relog = true; sync(); bar(); meDraw(); } return; }
   St.relog = false;
-  if (St.uid !== u.uid){ flush(); St.load(u.uid); st.run = st.drill = st.res = null; afterLoad(); }
-  St.email = u.email; St.save(); syncNow(); bar(); if (st.view === 'me') render();
+  if (St.uid !== u.uid){ flush(); St.load(u.uid); dropRun(); afterLoad(); }
+  St.email = u.email; St.save(); syncNow(); bar(); meDraw();
 }
 function afterLoad(){ rebuild(); sync(); render(); }
 /* 무료 사용량을 아끼려고 모아서 2분에 한 번 올린다. 화면을 벗어날 때는 바로 올린다 */
@@ -83,7 +81,7 @@ async function syncNow(say){
       const q = St.seq[id] || 0, M = await fb.push(uid, id, R => unionL(id, R, St.leaves(id))); if (St.uid !== uid) return; const [c] = St.join(id, M); if (c) ch = true; if ((St.seq[id] || 0) === q) delete St.dirty[id]; }
     St.last = Date.now(); St.save(); if (say) toast('저장했습니다.');
   } catch(e){ console.warn(e); St.err = String(e && e.code || e); if (say) toast('저장하지 못했습니다. 잠시 뒤 다시 시도합니다.'); }
-  finally { St.busy = false; sync(); if (ch){ rebuild(); if (idle()) render(); } }
+  finally { St.busy = false; sync(); if (ch){ rebuild(); render(); } }
 }
 /* 로그인 전에 이 기기에 쌓인 기록 */
 const guestN = () => Object.entries((lsJ(GUEST, {}).docs) || {}).reduce((a, [id, o]) => a + (/~/.test(id) ? 0 : Object.keys(toL(id, o)).filter(k => k !== 'last').length), 0);

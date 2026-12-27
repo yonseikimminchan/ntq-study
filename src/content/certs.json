@@ -1,0 +1,1396 @@
+{
+ "certs": [
+  {
+   "id": "electronics-tech",
+   "name": "전자기능사",
+   "short": "전자",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "elec-it",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "전기전자공학",
+    "전자계산기일반",
+    "전자측정",
+    "전자기기 및 음향영상기기"
+   ],
+   "statusNote": "2027년 새 출제기준이 적용됩니다(용어와 일부 항목 변경). 네 영역은 학습용 구분입니다.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    1,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "embedded-tech",
+   "name": "임베디드기능사",
+   "short": "임베디드",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "elec-it",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "전자회로 설계",
+    "디지털 논리회로",
+    "프로그램 구현"
+   ],
+   "statusNote": "2026년에 전자계산기기능사에서 이름과 과목이 바뀌었습니다.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "id": "radio-tech",
+   "name": "전파전자통신기능사",
+   "short": "전파전자통신",
+   "level": "기능사",
+   "agency": "한국방송통신전파진흥원(KCA)",
+   "cluster": "elec-it",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "무선통신 기초",
+    "안테나·전파",
+    "통신운용·전파법규"
+   ],
+   "statusNote": "큐넷이 아니라 KCA(cq.or.kr)에서 접수합니다. 3회는 신청한 학교에서 시행하는 수시검정입니다. 세 영역은 학습용 구분이며 공식 과목명은 KCA에서 확인하세요.",
+   "check": true,
+   "track": "K",
+   "rounds": [
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "id": "railsig-tech",
+   "name": "철도전기신호기능사",
+   "short": "철도전기신호",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "elec-it",
+   "examRound": "2027-2-4",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "전기기초",
+    "전기철도 시공 유지보수·점검",
+    "철도신호 제어 시공 유지보수"
+   ],
+   "statusNote": "2026년부터 필기 과목이 바뀌었습니다.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    2,
+    4
+   ]
+  },
+  {
+   "id": "infodev-tech",
+   "name": "정보기기운용기능사",
+   "short": "정보기기",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "elec-it",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "네트워크 구성",
+    "정보기기 유지보수",
+    "정보기기 설치운영"
+   ],
+   "statusNote": "2026년에 필기 과목이 전면 개편되어 그 전 기출은 범위가 다릅니다.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "id": "netadmin",
+   "name": "네트워크관리사 2급",
+   "short": "네트워크",
+   "level": "기능사급",
+   "agency": "한국정보통신자격협회(ICQA)",
+   "cluster": "elec-it",
+   "examRound": "tbd",
+   "examDate": "",
+   "timeLimitMin": 50,
+   "targetQuestions": 50,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "네트워크 일반",
+    "TCP/IP",
+    "NOS",
+    "네트워크 운용기기"
+   ],
+   "statusNote": "국가공인 민간자격입니다. ICQA의 2027년 일정 공고가 나오면 회차와 시험일을 바꿔 주세요. 해마다 4번 안팎 시행합니다. 1급은 60문항·60분입니다.",
+   "check": true,
+   "track": "Q",
+   "rounds": []
+  },
+  {
+   "id": "pcmaster",
+   "name": "PC정비사 2급",
+   "short": "PC정비",
+   "level": "기능사급",
+   "agency": "한국정보통신자격협회(ICQA)",
+   "cluster": "elec-it",
+   "examRound": "tbd",
+   "examDate": "",
+   "timeLimitMin": 50,
+   "targetQuestions": 50,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "PC 운영체제",
+    "PC와 주변장치",
+    "PC 유지보수",
+    "PC 네트워크"
+   ],
+   "statusNote": "국가공인 민간자격입니다. ICQA의 2027년 일정 공고가 나오면 회차와 시험일을 바꿔 주세요. 1급은 60문항·60분입니다.",
+   "check": true,
+   "track": "Q",
+   "rounds": []
+  },
+  {
+   "id": "elec-ie",
+   "name": "전기산업기사",
+   "short": "전기",
+   "level": "산업기사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "elec-it",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 150,
+   "targetQuestions": 100,
+   "passAvg": 60,
+   "failMinPerSubject": 40,
+   "priorLevel": "normal",
+   "subjects": [
+    "전기자기학",
+    "전력공학",
+    "전기기기",
+    "회로이론",
+    "전기설비기술기준"
+   ],
+   "statusNote": "2027년 새 출제기준이 적용됩니다(용어와 일부 항목 변경). 산업기사 필기에는 제어공학이 없습니다.",
+   "check": false,
+   "track": "I",
+   "rounds": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "electronics-ie",
+   "name": "전자산업기사",
+   "short": "전자(산업)",
+   "level": "산업기사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "elec-it",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 120,
+   "targetQuestions": 80,
+   "passAvg": 60,
+   "failMinPerSubject": 40,
+   "priorLevel": "normal",
+   "subjects": [
+    "디지털응용회로",
+    "전자회로설계",
+    "전자회로구현설계",
+    "전자회로측정"
+   ],
+   "statusNote": "2027년 새 출제기준이 적용됩니다(일부 변경, 과목 수와 문항 수는 같음).",
+   "check": false,
+   "track": "I",
+   "rounds": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "embedded-ie",
+   "name": "임베디드산업기사",
+   "short": "임베디드(산업)",
+   "level": "산업기사",
+   "agency": "시행기관 확인 필요",
+   "cluster": "elec-it",
+   "examRound": "tbd",
+   "examDate": "",
+   "timeLimitMin": 90,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 40,
+   "priorLevel": "normal",
+   "subjects": [
+    "임베디드 하드웨어",
+    "임베디드 소프트웨어",
+    "디지털·제어 응용"
+   ],
+   "statusNote": "2027년 시행계획에 없는 종목입니다. 전신인 전자계산기제어산업기사가 2026년 1월 1일에 폐지되었고, 임베디드 분야는 기능사와 기사만 시행합니다. 과목은 임베디드 공부를 위한 학습용 구분입니다.",
+   "check": true,
+   "track": "I",
+   "rounds": []
+  },
+  {
+   "id": "office-ie",
+   "name": "사무자동화산업기사",
+   "short": "사무자동화",
+   "level": "산업기사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "elec-it",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 90,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 40,
+   "priorLevel": "normal",
+   "subjects": [
+    "사무자동화시스템",
+    "프로그래밍일반",
+    "네트워크일반"
+   ],
+   "statusNote": "2026년부터 4과목에서 3과목으로 바뀌었습니다(사무경영관리개론 제외). 문항 수와 시간은 과목당 20문항·30분으로 계산한 값입니다.",
+   "check": false,
+   "track": "I",
+   "rounds": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "infoproc-ie",
+   "name": "정보처리산업기사",
+   "short": "정보처리",
+   "level": "산업기사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "elec-it",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 90,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 40,
+   "priorLevel": "normal",
+   "subjects": [
+    "정보시스템 기반 기술",
+    "프로그래밍 언어 활용",
+    "데이터베이스 활용"
+   ],
+   "statusNote": "과목 구성과 문항 수는 공고 원문과 대조하지 못했습니다. 접수 전에 큐넷 출제기준을 확인하세요.",
+   "check": true,
+   "track": "I",
+   "rounds": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "infosec-ie",
+   "name": "정보보안산업기사",
+   "short": "정보보안",
+   "level": "산업기사",
+   "agency": "한국방송통신전파진흥원(KCA)",
+   "cluster": "elec-it",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 120,
+   "targetQuestions": 80,
+   "passAvg": 60,
+   "failMinPerSubject": 40,
+   "priorLevel": "normal",
+   "subjects": [
+    "시스템 보안",
+    "네트워크 보안",
+    "애플리케이션 보안",
+    "정보보안 일반"
+   ],
+   "statusNote": "큐넷이 아니라 KCA(cq.or.kr)에서 접수합니다. 과목 구성과 문항 수는 공고 원문과 대조하지 못했습니다.",
+   "check": true,
+   "track": "K",
+   "rounds": [
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "id": "archcad-tech",
+   "name": "전산응용건축제도기능사",
+   "short": "건축제도",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "cad-media",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "건축계획 및 제도",
+    "건축구조",
+    "건축재료"
+   ],
+   "statusNote": "2026년부터 공식 필기 과목은 ‘건축계획 및 설계도면 작성’ 한 과목입니다. 세 영역은 학습용 구분입니다.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "mechcad-tech",
+   "name": "전산응용기계제도기능사",
+   "short": "기계제도",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "cad-media",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "기계제도",
+    "기계요소",
+    "기계재료·가공·측정",
+    "CAD"
+   ],
+   "statusNote": "네 영역은 학습용 구분입니다. 공식 과목명은 큐넷 출제기준에서 확인하세요.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "civilcad-tech",
+   "name": "전산응용토목제도기능사",
+   "short": "토목제도",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "cad-media",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "토목제도·CAD",
+    "철근콘크리트·강구조",
+    "토목재료·토목일반"
+   ],
+   "statusNote": "세 영역은 학습용 구분입니다. 공식 과목명은 큐넷 출제기준에서 확인하세요.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    1,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "geoinfo-tech",
+   "name": "공간정보융합기능사",
+   "short": "공간정보",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "cad-media",
+   "examRound": "2027-2-4",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "공간정보 자료수집",
+    "공간정보 가공·편집",
+    "공간정보 분석"
+   ],
+   "statusNote": "공식 필기 과목은 ‘공간정보 자료수집 및 가공, 분석’입니다. 세 영역은 학습용 구분입니다.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    4
+   ]
+  },
+  {
+   "id": "print3d-tech",
+   "name": "3D프린터운용기능사",
+   "short": "3D프린터",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "cad-media",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "데이터 생성",
+    "3D프린터 설정",
+    "제품출력 및 안전관리"
+   ],
+   "statusNote": "",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "webdesign-tech",
+   "name": "웹디자인개발기능사",
+   "short": "웹디자인",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "cad-media",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "디자인 일반",
+    "웹그래픽·UI 디자인",
+    "웹페이지 제작·구현"
+   ],
+   "statusNote": "세 영역은 학습용 구분입니다. 공식 과목명은 큐넷 출제기준에서 확인하세요.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "graphic-tech",
+   "name": "컴퓨터그래픽기능사",
+   "short": "컴퓨터그래픽",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "cad-media",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "시각디자인일반",
+    "컴퓨터그래픽"
+   ],
+   "statusNote": "컴퓨터그래픽스운용기능사에서 이름이 바뀐 종목입니다. 2025~2027년 출제기준이 적용됩니다.",
+   "check": true,
+   "track": "T",
+   "rounds": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "photo-tech",
+   "name": "사진기능사",
+   "short": "사진",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "cad-media",
+   "examRound": "2027-2-4",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "사진 일반·촬영",
+    "사진기계·조명",
+    "디지털 이미지처리·인화"
+   ],
+   "statusNote": "세 영역은 학습용 구분입니다. 공식 과목명은 큐넷 출제기준에서 확인하세요.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "arch-ie",
+   "name": "건축산업기사",
+   "short": "건축(산업)",
+   "level": "산업기사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "cad-media",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 90,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 40,
+   "priorLevel": "normal",
+   "subjects": [
+    "건축계획 및 설비",
+    "건축시공",
+    "건축구조"
+   ],
+   "statusNote": "2027년부터 5과목에서 3과목으로 바뀌었습니다. 문항 수와 시간은 과목당 20문항·30분으로 계산한 값입니다.",
+   "check": false,
+   "track": "I",
+   "rounds": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "civil-ie",
+   "name": "토목산업기사",
+   "short": "토목(산업)",
+   "level": "산업기사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "cad-media",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 90,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 40,
+   "priorLevel": "normal",
+   "subjects": [
+    "구조설계",
+    "측량 및 토질",
+    "수자원설계"
+   ],
+   "statusNote": "회차는 산업기사 공통 일정(1·2·3회)으로 넣었습니다. 종목별 시행 회차 표에서는 확인하지 못했으니 접수 전에 큐넷을 확인하세요.",
+   "check": true,
+   "track": "I",
+   "rounds": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "hazmat-tech",
+   "name": "위험물기능사",
+   "short": "위험물",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "plant-mob",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "화재 및 소화",
+    "위험물의 성질·취급",
+    "안전관리 법령"
+   ],
+   "statusNote": "공식 과목은 ‘위험물의 성질 및 안전관리’ 한 과목이며 세 영역은 학습용 구분입니다.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "gas-tech",
+   "name": "가스기능사",
+   "short": "가스",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "plant-mob",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "가스 특성 활용",
+    "가스시설 유지관리",
+    "가스안전관리·법령"
+   ],
+   "statusNote": "세 영역은 학습용 구분입니다. 공식 과목명은 큐넷 출제기준에서 확인하세요.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "facility-tech",
+   "name": "설비보전기능사",
+   "short": "설비보전",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "plant-mob",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "기계정비·윤활",
+    "공유압",
+    "설비진단·보전",
+    "전기·용접·안전"
+   ],
+   "statusNote": "네 영역은 학습용 구분입니다. 공식 과목명은 큐넷 출제기준에서 확인하세요.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "loader-tech",
+   "name": "로더운전기능사",
+   "short": "로더",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "plant-mob",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "기관·전기·섀시",
+    "유압·작업",
+    "법규·안전"
+   ],
+   "statusNote": "세 영역은 학습용 구분입니다. 로더·롤러·불도저가 함께 쓰는 공통 문항이 들어 있습니다.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "roller-tech",
+   "name": "롤러운전기능사",
+   "short": "롤러",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "plant-mob",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "기관·전기·섀시",
+    "유압·작업",
+    "법규·안전"
+   ],
+   "statusNote": "세 영역은 학습용 구분입니다. 로더·롤러·불도저가 함께 쓰는 공통 문항이 들어 있습니다.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "id": "dozer-tech",
+   "name": "불도저운전기능사",
+   "short": "불도저",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "plant-mob",
+   "examRound": "2027-2-4",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "기관·전기·섀시",
+    "유압·작업",
+    "법규·안전"
+   ],
+   "statusNote": "세 영역은 학습용 구분입니다. 로더·롤러·불도저가 함께 쓰는 공통 문항이 들어 있습니다.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    2,
+    4
+   ]
+  },
+  {
+   "id": "railveh-tech",
+   "name": "철도차량정비기능사",
+   "short": "철도차량",
+   "level": "기능사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "plant-mob",
+   "examRound": "2027-2-4",
+   "examDate": "",
+   "timeLimitMin": 60,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 0,
+   "priorLevel": "normal",
+   "subjects": [
+    "대차·제동장치",
+    "차체·차내설비",
+    "동력·전기장치",
+    "검수·안전"
+   ],
+   "statusNote": "공식 필기 과목은 ‘철도차량유지보수’ 한 과목이며 네 영역은 학습용 구분입니다.",
+   "check": false,
+   "track": "T",
+   "rounds": [
+    2
+   ]
+  },
+  {
+   "id": "hazmat-ie",
+   "name": "위험물산업기사",
+   "short": "위험물(산업)",
+   "level": "산업기사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "plant-mob",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 90,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 40,
+   "priorLevel": "normal",
+   "subjects": [
+    "물질의 물리·화학적 성질",
+    "화재예방과 소화방법",
+    "위험물의 성상 및 취급"
+   ],
+   "statusNote": "과목 이름은 큐넷 출제기준에서 다시 확인하세요.",
+   "check": false,
+   "track": "I",
+   "rounds": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "aero-ie",
+   "name": "항공산업기사",
+   "short": "항공",
+   "level": "산업기사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "plant-mob",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 120,
+   "targetQuestions": 80,
+   "passAvg": 60,
+   "failMinPerSubject": 40,
+   "priorLevel": "normal",
+   "subjects": [
+    "항공역학",
+    "항공기기체",
+    "항공기엔진",
+    "항공기계통"
+   ],
+   "statusNote": "2027년 새 출제기준이 적용됩니다(일부 변경, 과목과 문항 수는 같음).",
+   "check": false,
+   "track": "I",
+   "rounds": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "safety-ie",
+   "name": "산업안전산업기사",
+   "short": "산업안전",
+   "level": "산업기사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "plant-mob",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 120,
+   "targetQuestions": 80,
+   "passAvg": 60,
+   "failMinPerSubject": 40,
+   "priorLevel": "normal",
+   "subjects": [
+    "산업재해 예방 및 안전보건교육",
+    "인간공학 및 위험성 평가·관리",
+    "기계·기구 및 건설공사 안전관리",
+    "전기 및 화학설비 안전관리"
+   ],
+   "statusNote": "2027년부터 5과목에서 4과목으로 바뀌며 기계와 건설 분야가 합쳐졌습니다.",
+   "check": false,
+   "track": "I",
+   "rounds": [
+    1,
+    2,
+    3
+   ]
+  }
+ ],
+ "share": [
+  [
+   "heavy-common",
+   "기관·전기·섀시",
+   "loader-tech",
+   "기관·전기·섀시"
+  ],
+  [
+   "heavy-common",
+   "유압·작업",
+   "loader-tech",
+   "유압·작업"
+  ],
+  [
+   "heavy-common",
+   "법규·안전",
+   "loader-tech",
+   "법규·안전"
+  ],
+  [
+   "heavy-common",
+   "기관·전기·섀시",
+   "roller-tech",
+   "기관·전기·섀시"
+  ],
+  [
+   "heavy-common",
+   "유압·작업",
+   "roller-tech",
+   "유압·작업"
+  ],
+  [
+   "heavy-common",
+   "법규·안전",
+   "roller-tech",
+   "법규·안전"
+  ],
+  [
+   "heavy-common",
+   "기관·전기·섀시",
+   "dozer-tech",
+   "기관·전기·섀시"
+  ],
+  [
+   "heavy-common",
+   "유압·작업",
+   "dozer-tech",
+   "유압·작업"
+  ],
+  [
+   "heavy-common",
+   "법규·안전",
+   "dozer-tech",
+   "법규·안전"
+  ],
+  [
+   "heavy-common",
+   "유압·작업",
+   "facility-tech",
+   "공유압"
+  ],
+  [
+   "mechcad-tech",
+   "기계요소",
+   "facility-tech",
+   "기계정비·윤활"
+  ],
+  [
+   "hazmat-tech",
+   "화재 및 소화",
+   "hazmat-ie",
+   "화재예방과 소화방법"
+  ],
+  [
+   "hazmat-tech",
+   "위험물의 성질·취급",
+   "hazmat-ie",
+   "위험물의 성상 및 취급"
+  ],
+  [
+   "hazmat-tech",
+   "안전관리 법령",
+   "hazmat-ie",
+   "위험물의 성상 및 취급"
+  ],
+  [
+   "hazmat-ie",
+   "화재예방과 소화방법",
+   "hazmat-tech",
+   "화재 및 소화"
+  ],
+  [
+   "hazmat-ie",
+   "위험물의 성상 및 취급",
+   "hazmat-tech",
+   "위험물의 성질·취급"
+  ],
+  [
+   "railsig-tech",
+   "전기기초",
+   "railveh-tech",
+   "동력·전기장치"
+  ],
+  [
+   "electronics-tech",
+   "전기전자공학",
+   "railsig-tech",
+   "전기기초"
+  ],
+  [
+   "electronics-tech",
+   "전기전자공학",
+   "embedded-tech",
+   "전자회로 설계"
+  ],
+  [
+   "embedded-tech",
+   "전자회로 설계",
+   "electronics-tech",
+   "전기전자공학"
+  ],
+  [
+   "embedded-tech",
+   "디지털 논리회로",
+   "electronics-tech",
+   "전자계산기일반"
+  ],
+  [
+   "electronics-tech",
+   "전자측정",
+   "electronics-ie",
+   "전자회로측정"
+  ],
+  [
+   "electronics-ie",
+   "전자회로측정",
+   "electronics-tech",
+   "전자측정"
+  ],
+  [
+   "embedded-tech",
+   "디지털 논리회로",
+   "electronics-ie",
+   "디지털응용회로"
+  ],
+  [
+   "embedded-tech",
+   "전자회로 설계",
+   "embedded-ie",
+   "임베디드 하드웨어"
+  ],
+  [
+   "embedded-tech",
+   "프로그램 구현",
+   "embedded-ie",
+   "임베디드 소프트웨어"
+  ],
+  [
+   "embedded-tech",
+   "디지털 논리회로",
+   "embedded-ie",
+   "디지털·제어 응용"
+  ],
+  [
+   "embedded-ie",
+   "임베디드 하드웨어",
+   "embedded-tech",
+   "전자회로 설계"
+  ],
+  [
+   "embedded-ie",
+   "임베디드 소프트웨어",
+   "embedded-tech",
+   "프로그램 구현"
+  ],
+  [
+   "netadmin",
+   "네트워크 일반",
+   "infodev-tech",
+   "네트워크 구성"
+  ],
+  [
+   "netadmin",
+   "TCP/IP",
+   "infodev-tech",
+   "네트워크 구성"
+  ],
+  [
+   "netadmin",
+   "네트워크 운용기기",
+   "infodev-tech",
+   "네트워크 구성"
+  ],
+  [
+   "infodev-tech",
+   "네트워크 구성",
+   "netadmin",
+   "네트워크 일반"
+  ],
+  [
+   "netadmin",
+   "네트워크 일반",
+   "office-ie",
+   "네트워크일반"
+  ],
+  [
+   "netadmin",
+   "TCP/IP",
+   "office-ie",
+   "네트워크일반"
+  ],
+  [
+   "netadmin",
+   "TCP/IP",
+   "pcmaster",
+   "PC 네트워크"
+  ],
+  [
+   "netadmin",
+   "TCP/IP",
+   "infosec-ie",
+   "네트워크 보안"
+  ],
+  [
+   "netadmin",
+   "NOS",
+   "infosec-ie",
+   "시스템 보안"
+  ],
+  [
+   "pcmaster",
+   "PC 유지보수",
+   "infodev-tech",
+   "정보기기 유지보수"
+  ],
+  [
+   "pcmaster",
+   "PC와 주변장치",
+   "infodev-tech",
+   "정보기기 유지보수"
+  ],
+  [
+   "infodev-tech",
+   "정보기기 유지보수",
+   "pcmaster",
+   "PC 유지보수"
+  ],
+  [
+   "infoproc-ie",
+   "프로그래밍 언어 활용",
+   "office-ie",
+   "프로그래밍일반"
+  ],
+  [
+   "infoproc-ie",
+   "데이터베이스 활용",
+   "office-ie",
+   "사무자동화시스템"
+  ],
+  [
+   "office-ie",
+   "프로그래밍일반",
+   "infoproc-ie",
+   "정보시스템 기반 기술"
+  ],
+  [
+   "office-ie",
+   "네트워크일반",
+   "infoproc-ie",
+   "정보시스템 기반 기술"
+  ],
+  [
+   "archcad-tech",
+   "건축계획 및 제도",
+   "arch-ie",
+   "건축계획 및 설비"
+  ],
+  [
+   "archcad-tech",
+   "건축구조",
+   "arch-ie",
+   "건축구조"
+  ],
+  [
+   "archcad-tech",
+   "건축재료",
+   "arch-ie",
+   "건축시공"
+  ],
+  [
+   "civilcad-tech",
+   "철근콘크리트·강구조",
+   "civil-ie",
+   "구조설계"
+  ],
+  [
+   "mechcad-tech",
+   "CAD",
+   "print3d-tech",
+   "데이터 생성"
+  ],
+  [
+   "mechcad-tech",
+   "기계제도",
+   "print3d-tech",
+   "데이터 생성"
+  ],
+  [
+   "print3d-tech",
+   "데이터 생성",
+   "mechcad-tech",
+   "CAD"
+  ],
+  [
+   "graphic-tech",
+   "시각디자인일반",
+   "webdesign-tech",
+   "디자인 일반"
+  ],
+  [
+   "webdesign-tech",
+   "디자인 일반",
+   "graphic-tech",
+   "시각디자인일반"
+  ],
+  [
+   "graphic-tech",
+   "컴퓨터그래픽",
+   "webdesign-tech",
+   "웹그래픽·UI 디자인"
+  ],
+  [
+   "webdesign-tech",
+   "웹그래픽·UI 디자인",
+   "graphic-tech",
+   "컴퓨터그래픽"
+  ],
+  [
+   "graphic-tech",
+   "컴퓨터그래픽",
+   "photo-tech",
+   "디지털 이미지처리·인화"
+  ]
+ ],
+ "packs": {
+  "heavy-common": "건설기계 공통"
+ },
+ "schedule": {
+  "T": {
+   "1": [
+    [
+     "2027-01-05",
+     "2027-01-08"
+    ],
+    [
+     "2027-01-19",
+     "2027-01-23"
+    ],
+    "2027-01-29"
+   ],
+   "2": [
+    [
+     "2027-03-15",
+     "2027-03-19"
+    ],
+    [
+     "2027-04-03",
+     "2027-04-08"
+    ],
+    "2027-04-21"
+   ],
+   "3": [
+    [
+     "2027-06-07",
+     "2027-06-10"
+    ],
+    [
+     "2027-06-26",
+     "2027-06-30"
+    ],
+    "2027-07-07"
+   ],
+   "4": [
+    [
+     "2027-08-23",
+     "2027-08-26"
+    ],
+    [
+     "2027-09-21",
+     "2027-09-25"
+    ],
+    "2027-09-30"
+   ]
+  },
+  "I": {
+   "1": [
+    [
+     "2027-01-18",
+     "2027-01-21"
+    ],
+    [
+     "2027-02-12",
+     "2027-03-02"
+    ],
+    "2027-03-10"
+   ],
+   "2": [
+    [
+     "2027-04-12",
+     "2027-04-15"
+    ],
+    [
+     "2027-05-07",
+     "2027-05-26"
+    ],
+    "2027-06-02"
+   ],
+   "3": [
+    [
+     "2027-07-20",
+     "2027-07-23"
+    ],
+    [
+     "2027-08-13",
+     "2027-09-01"
+    ],
+    "2027-09-08"
+   ]
+  },
+  "K": {
+   "1": [
+    [
+     "2027-01-25",
+     "2027-01-28"
+    ],
+    [
+     "2027-02-10",
+     "2027-03-05"
+    ],
+    "2027-03-12"
+   ],
+   "2": [
+    [
+     "2027-05-10",
+     "2027-05-14"
+    ],
+    [
+     "2027-05-24",
+     "2027-06-14"
+    ],
+    "2027-06-18"
+   ],
+   "4": [
+    [
+     "2027-08-30",
+     "2027-09-02"
+    ],
+    [
+     "2027-09-13",
+     "2027-10-08"
+    ],
+    "2027-10-15"
+   ]
+  },
+  "Q": {}
+ }
+}

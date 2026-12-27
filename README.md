@@ -1,6 +1,6 @@
 # 국가기술자격 통합 학습실
 
-2027년 1~3월 기능사 6종·산업기사 7종 필기를 준비하는 설치형 웹앱입니다.
+기능사·산업기사 33종 필기를 준비하는 설치형 웹앱입니다. 실전 CBT, 개념 학습지, OX, 회독·오답노트, 문제은행 가져오기를 담았습니다.
 
 - 앱 주소: https://yonseikimminchan.github.io/ntq-study/
 - 홈 화면에 추가하면 인터넷 없이도 볼 수 있습니다.
@@ -12,16 +12,19 @@
 
 | 무엇을 | 어디서 |
 | --- | --- |
-| 문항, 학습지, OX, 카드 | `src/content/1-elec.txt`, `2-it.txt`, `3-safe.txt` |
+| 문항, 학습지, OX, 카드 | `src/content/*.txt` |
+| 종목 정보(과목·시험시간·2027년 회차·일정)와 공통 단원 연결 | `src/content/certs.json` |
 | 비교표 | `src/content/compare.json` |
-| 화면과 기능(공통) | `src/app/app.js`, `src/app/page.html` |
-| 계정·오프라인·업데이트(웹앱 전용) | `src/app/store-web.js`, `src/app/web.js`, `src/app/web.css` |
+| 화면과 기능(공통, React) | `src/app/App.jsx`, `src/app/app.css`, `src/app/page.html` |
+| 계정·오프라인·업데이트(웹앱 전용) | `src/app/store-web.js`, `src/app/web.js` |
 | Firebase 연결값, 문의처 | `src/config.json` |
 
 `index.html`, `data/`, `files.json`은 자동으로 만들어지므로 직접 고치지 않습니다.
 문항 앞의 `#001` 같은 번호와 `src/content/order.json`은 학습 기록과 이어져 있으니 바꾸지 않습니다. 새 항목은 번호 없이 적으면 빌드할 때 번호가 붙습니다.
 
 ## 새 판 내기
+
+처음 한 번은 `npm install`로 빌드 도구(esbuild, Tailwind)를 받습니다.
 
 ```
 python3 src/build.py --note "무엇이 바뀌었는지 한 줄"
