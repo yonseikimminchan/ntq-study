@@ -75,14 +75,18 @@ def run(path):
             im+=[('b',*b) for b in bx]
             marks=[(x,l['m']) for l in L if not l['blue'] for t,x,k,c in l['o'] if t in MK]
             # 그림마다 어느 선지의 것인지 찾는다
-            ci={}; rest=[]
+            ci={}; rest=[]; at={}
+            QL=[l['m'] for l in L if not l['blue'] and l['x0']-X0<45 and re.match(r'^\s*\d{1,3}\.',''.join(t for t,*_ in l['o']))]
             for g in im:
+                # 문항 첫 줄에 끼어 있는 키 큰 수식은 앞 문항이 아니라 그 문항의 것이다
+                l0=[m for m in QL if g[2]<m<g[4]]
+                if l0: at[g]=l0[-1]+.01; rest.append(g); continue
                 _,a,b,c,d=g; near=[(x,m) for x,m in marks if b-3<=m<=d+5 and x<a+3 and a-x<150]
                 near=[max(near,key=lambda t:t[0])] if near else []
                 # 같은 줄에 있어도 문제 그림이 크면 제외
                 if near and d-b<150: ci.setdefault(near[0],[]).append(g)
                 else: rest.append(g)
-            ev=[('l',l['m'],l) for l in L]+[('g',(g[2]+g[4])/2 if g[4]-g[2]<30 else g[2]+4,g) for g in rest]
+            ev=[('l',l['m'],l) for l in L]+[('g',at.get(g) or ((g[2]+g[4])/2 if g[4]-g[2]<30 else g[2]+4),g) for g in rest]
             ev.sort(key=lambda t:t[1])
             edge=max([max(c['x1'] for c in l['c']) for l in L] or [0])
             for k,m,v in ev:

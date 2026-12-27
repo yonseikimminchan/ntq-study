@@ -7,7 +7,7 @@ import json,re,os,sys,glob,hashlib,base64,io,gzip,collections
 from PIL import Image
 from rapidfuzz import fuzz
 import hanja
-from families import FAM
+from families import FAM,UFIX
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); BK=os.path.join(ROOT,'bank'); RAW=os.path.join(BK,'raw'); PL=os.path.join(BK,'plain'); os.makedirs(PL,exist_ok=True)
 jl=lambda p,d:json.load(open(p,encoding='utf-8')) if os.path.exists(p) else d
 def jw(p,o): json.dump(o,open(p,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
@@ -90,7 +90,7 @@ def build(fid):
             Q.append(o); idx[raw].append(o); ids.append(o['i'])
         nm,kd=rname(d); rounds.append(dict(id=f'{fid}-{d}',d=d,name=nm,kind=kd,q=ids))
     un=F.get('units') or F['raw']; miss=0; UC=collections.Counter()
-    for o in Q: o['u']=exps.get(o['i'],{}).get('u') or classify(un[o['s']],o['q'],o['o'],o['o'][o['a']])
+    for o in Q: o['u']=exps.get(o['i'],{}).get('u') or UFIX.get(o['i']) or classify(un[o['s']],o['q'],o['o'],o['o'][o['a']])
     # 규칙에 걸리지 않은 문항은 같은 과목에서 글이 가장 닮은 문항들의 단원을 따른다
     bg=lambda o:collections.Counter(z for w in re.findall(r'[가-힣A-Za-z0-9]+',o['q']+' '+' '.join(o['o'])) for z in (w[i:i+2] for i in range(len(w)-1)))
     left=[o for o in Q if not o['u']]
