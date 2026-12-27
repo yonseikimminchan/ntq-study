@@ -11,7 +11,8 @@ const mCache = () => caches.open('ntq-meta'), fCache = () => caches.open('ntq-fi
 const readM = async n => { const r = await (await mCache()).match(HOME + n); return r ? r.json() : null; };
 const writeM = async (n, j) => (await mCache()).put(HOME + n, new Response(JSON.stringify(j)));
 const hex = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 8).map(x => x.toString(16).padStart(2, '0')).join('');
-const sizeOf = m => Object.values(m.f).reduce((a, x) => a + x[1], 0);
+const openX = () => !!(St.docs.ui || {}).xk;                  // 잠긴 기출은 여는 코드를 넣은 기기만 미리 받는다
+const sizeOf = m => Object.entries(m.f).reduce((a, [p, x]) => a + (openX() || !/\.enc$/.test(p) ? x[1] : 0), 0);
 const mb = n => (n / 1048576).toFixed(1) + 'MB';
 /* 지금 화면에 떠 있는 판(NTQ_CONF.v)을 오프라인에서 쓸 판으로 정한다 */
 async function useNow(m){ if (!APP.act || APP.act.v !== m.v){ await writeM('__active', m); APP.act = m; navigator.serviceWorker.controller?.postMessage('fresh'); } if (APP.next){ await (await mCache()).delete(HOME + '__next'); APP.next = null; } }
@@ -34,7 +35,7 @@ async function getApp(say){
   try {
     const r = await fetch('files.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) throw Error(r.status);
     const m = await r.json(), c = await fCache(), have = new Set((await c.keys()).map(q => q.url)), url = (p, x) => HOME + p + '?h=' + x[0];
-    const want = Object.entries(m.f).filter(([p, x]) => !have.has(url(p, x))), all = want.reduce((a, [, x]) => a + x[1], 0); let got = 0, i = 0;
+    const want = Object.entries(m.f).filter(([p, x]) => !have.has(url(p, x)) && (openX() || !/\.enc$/.test(p))), all = want.reduce((a, [, x]) => a + x[1], 0); let got = 0, i = 0;
     const one = async () => { while (i < want.length){ const [p, x] = want[i++], q = await fetch(url(p, x), {cache:'no-cache'}); if (!q.ok) throw Error(p + ' ' + q.status); const b = await q.arrayBuffer(); if (await hex(b) !== x[0]) throw Error('spread'); await c.put(url(p, x), new Response(b, {headers:{'Content-Type':MIME[p.split('.').pop()] || 'application/octet-stream'}})); got += x[1]; APP.pc = Math.floor(got / all * 100); paintApp(); } };
     await Promise.all(Array.from({length:6}, one));
     if (NTQ_CONF.v === m.v) await useNow(m); else if (!APP.next || APP.next.v !== m.v){ await writeM('__next', m); APP.next = m; }
@@ -98,7 +99,7 @@ const A = {
   recget: () => { let d; try { d = JSON.parse($('recin').value.trim()).ntqBackup; } catch(e){} if (!d || typeof d !== 'object') return toast('기록 내용이 맞지 않습니다. 처음부터 끝까지 복사했는지 확인해 주세요.'); const n = joinAll(d); afterLoad(); syncNow(); toast(`기록 ${n}개를 합쳤습니다.`); }
 };
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b, b.dataset); });
-const WEB = {me, bar};
+const WEB = {me, bar, fetchAll:() => getApp()};
 function leave(){ const u = St.uid; St.uid = null; St.relog = false; clearTimeout(svT); svT = 0; clearTimeout(pT); if (u) lsS(skey(u), null); dropRun(); St.load(null); afterLoad(); bar(); meDraw(); }
 document.addEventListener('submit', async ev => {
   const f = ev.target; if (!/^(acform|pwform|delform)$/.test(f.id)) return; ev.preventDefault(); const b = f.querySelector('[type=submit]'); b.disabled = true;

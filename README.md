@@ -1,6 +1,6 @@
 # 국가기술자격 통합 학습실
 
-기능사·산업기사 33종 필기를 준비하는 설치형 웹앱입니다. 실전 CBT, 개념 학습지, OX, 회독·오답노트, 문제은행 가져오기를 담았습니다.
+기능사·산업기사 35종 필기를 준비하는 설치형 웹앱입니다. 실전 CBT, 장별 개념 학습지, OX, 회독·오답노트, 문제은행 가져오기를 담았습니다.
 
 - 앱 주소: https://yonseikimminchan.github.io/ntq-study/
 - 홈 화면에 추가하면 인터넷 없이도 볼 수 있습니다.
@@ -15,6 +15,7 @@
 | 문항, 학습지, OX, 카드 | `src/content/*.txt` |
 | 종목 정보(과목·시험시간·2027년 회차·일정)와 공통 단원 연결 | `src/content/certs.json` |
 | 비교표 | `src/content/compare.json` |
+| 기출 묶음(잠금) | `src/exam/families.py`(종목·과목 대응, 단원 규칙), `src/exam/extract.py`, `src/exam/bank.py` |
 | 화면과 기능(공통, React) | `src/app/App.jsx`, `src/app/app.css`, `src/app/page.html` |
 | 계정·오프라인·업데이트(웹앱 전용) | `src/app/store-web.js`, `src/app/web.js` |
 | Firebase 연결값, 문의처 | `src/config.json` |
@@ -35,6 +36,19 @@ git add -A && git commit -m "…" && git push
 
 `main`에 올리면 GitHub Pages가 게시합니다. 설치된 앱은 열려 있을 때와 다시 열 때 `files.json`을 보고 바뀐 파일만 받은 뒤 ‘새 내용이 준비됐습니다’를 띄웁니다. `--note`에 적은 문장이 그 알림에 나옵니다.
 Claude 아티팩트용 단일 HTML이 필요하면 `--artifact 파일이름`을 붙입니다.
+
+## 기출 묶음
+
+기출 원문과 그림은 원저작자에게 권리가 있어 평문으로 올리지 않습니다. `bank/`(PDF, 추출본, 해설, 여는 코드)는 `.gitignore`로 막아 두었고, 저장소에는 AES-GCM으로 잠근 `priv/*.enc`만 올립니다. 앱에서 여는 코드를 넣은 기기만 풀어 씁니다.
+
+```
+python3 src/exam/extract.py '전기산업기사*'   # bank/pdf 의 PDF에서 문항·정답·그림을 뽑아 bank/raw 로
+python3 src/exam/bank.py                      # 정리, 중복 묶기, 단원 나누기, 잠그기
+python3 src/build.py --note "…"
+python3 src/test/exam_bank.py                 # 잠금·풀기·오프라인 확인(bank/code.txt 필요)
+```
+
+단원 학습지는 `@ 과목 | 장`(기사 심화는 `@!`) 아래에 `%% 제목 | 개념 | 별`로 적고, `= 이름 :: 식`(공식), `. `(포인트), `! `(함정), `Q `/`A `(예제), `~ `(암기) 줄을 붙입니다. 수식은 `\f{분자}{분모}`, `\r{근호}`, `^{}`, `_{}`로 적습니다.
 
 ## 처음 연결하기
 

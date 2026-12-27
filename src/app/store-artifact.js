@@ -13,7 +13,7 @@ function mergeDoc(k, a, b){
   if (!a || !b) return b || a;
   if (k === 'prog'){ const r = {...a.r}; Object.entries(b.r || {}).forEach(([x, n]) => r[x] = Math.max(n, r[x] || 0)); return {r, f:{...a.f, ...b.f}, last:b.last || a.last}; }
   if (/^(ox|q)-/.test(k)){ const o = {...a}; Object.entries(b).forEach(([x, h]) => { const p = o[x]; if (!p || h[0] + h[1] >= p[0] + p[1]) o[x] = h; }); return o; }
-  if (k === 'hist'){ const seen = new Set(), l = [...(a.l || []), ...(b.l || [])].filter(h => { const t = h.id + h.date + h.avg; return !seen.has(t) && seen.add(t); }); return {l:l.slice(-80)}; }
+  if (k === 'hist'){ const seen = new Set(), l = [...(a.l || []), ...(b.l || [])].filter(h => { const t = h.id + h.date + h.avg; return !seen.has(t) && seen.add(t); }); return {l:l.slice(-120)}; }
   if (/^(dates|card|cfg|day|tag|ui|log)$/.test(k)) return {...a, ...b};
   return b;
 }

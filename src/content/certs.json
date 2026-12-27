@@ -869,6 +869,34 @@
    ]
   },
   {
+   "id": "gas-ie",
+   "name": "가스산업기사",
+   "short": "가스(산업)",
+   "level": "산업기사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "plant-mob",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 90,
+   "targetQuestions": 60,
+   "passAvg": 60,
+   "failMinPerSubject": 40,
+   "priorLevel": "normal",
+   "subjects": [
+    "가스법령 활용",
+    "가스설비관리",
+    "가스특성 활용"
+   ],
+   "statusNote": "2027년부터 4과목 80문항에서 3과목 60문항으로 바뀝니다. 기출은 예전 과목 체계의 가스기사 문제이며, 새 과목에 맞춰 나누었습니다. 가스유체역학은 기사 심화로 따로 두었습니다. 세부 배치는 큐넷 출제기준으로 확인하세요.",
+   "check": true,
+   "track": "I",
+   "rounds": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
    "id": "aero-ie",
    "name": "항공산업기사",
    "short": "항공",
@@ -918,6 +946,35 @@
     "전기 및 화학설비 안전관리"
    ],
    "statusNote": "2027년부터 5과목에서 4과목으로 바뀌며 기계와 건설 분야가 합쳐졌습니다.",
+   "check": false,
+   "track": "I",
+   "rounds": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "consafe-ie",
+   "name": "건설안전산업기사",
+   "short": "건설안전",
+   "level": "산업기사",
+   "agency": "한국산업인력공단(큐넷)",
+   "cluster": "cad-media",
+   "examRound": "2027-1",
+   "examDate": "",
+   "timeLimitMin": 120,
+   "targetQuestions": 80,
+   "passAvg": 60,
+   "failMinPerSubject": 40,
+   "priorLevel": "normal",
+   "subjects": [
+    "산업재해 예방 및 안전보건교육",
+    "인간공학 및 위험성 평가·관리",
+    "건설재료 및 시공",
+    "건설공사 안전관리"
+   ],
+   "statusNote": "4과목 80문항입니다. 기사에서 따로 보는 건설재료와 건설시공이 산업기사에서는 한 과목이라, 건설안전기사 기출을 산업기사 과목에 맞춰 나누어 넣었습니다.",
    "check": false,
    "track": "I",
    "rounds": [
@@ -1269,6 +1326,30 @@
    "컴퓨터그래픽",
    "photo-tech",
    "디지털 이미지처리·인화"
+  ],
+  [
+   "consafe-ie",
+   "산업재해 예방 및 안전보건교육",
+   "safety-ie",
+   "산업재해 예방 및 안전보건교육"
+  ],
+  [
+   "consafe-ie",
+   "인간공학 및 위험성 평가·관리",
+   "safety-ie",
+   "인간공학 및 위험성 평가·관리"
+  ],
+  [
+   "consafe-ie",
+   "건설공사 안전관리",
+   "safety-ie",
+   "기계·기구 및 건설공사 안전관리"
+  ],
+  [
+   "consafe-ie",
+   "건설재료 및 시공",
+   "arch-ie",
+   "건축시공"
   ]
  ],
  "packs": {

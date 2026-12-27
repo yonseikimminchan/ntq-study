@@ -53,7 +53,7 @@ def finish(q,cid,sname,qid,src):
     if al: r['alsoFor']=al
     return r
 for f in FILES:
-    lines=rd(C,f).split('\n'); todo=[]; cid=sub=cur=gd=None; QS=[]
+    lines=rd(C,f).split('\n'); todo=[]; cid=sub=cur=gd=unit=None; adv=False; QS=[]
     def take(k,no,ln):
         '''번호가 있으면 그대로, 없으면 새 번호를 매기고 원본 줄에 적어 둔다'''
         u=NOS.setdefault(k,set())
@@ -65,7 +65,7 @@ for f in FILES:
         if not l.strip(): continue
         def die(m): sys.exit(f'{f}:{ln} {m}: {l[:80]}')
         if l.startswith('=== '):
-            cid=l[4:].strip(); cur=gd=None; gn=0
+            cid=l[4:].strip(); cur=gd=unit=None; adv=False; gn=0
             if cid not in CB and cid not in PACK: die('모르는 종목')
             continue
         if l.startswith('## '):
@@ -79,11 +79,20 @@ for f in FILES:
             g='g' in m[1]; s=sub
             if g: i=gn; gn+=1; s=CB[cid]['subjects'][GS[cid][i] if i<len(GS.get(cid,[])) else 0]
             cur=dict(cid=cid,sub=s,g=g,tp=p[0],refs=[x.strip() for x in p[1].split(',')],d=int(p[2]),s=int(p[3]),trap=p[4],q='',ops=[],bx=[],x='',neg='!' in m[1],no=take(cid+('g' if g else 'm'),m[2],ln)); gd=None; QS.append(cur); continue
+        m=re.match(r'^@(!?) (.+?) \| (.+)$',l)
+        if m:
+            # 단원 학습지: ‘@ 과목 | 장’ 아래의 학습지는 그 장에 묶인다. ‘@!’는 상위 등급(기사) 심화
+            sub=m[2].strip(); unit=m[3].strip(); adv=m[1]=='!'; cur=gd=None
+            if not subj_ok(cid,sub): die('모르는 과목')
+            continue
         m=re.match(r'^%%(?:#(\d+))? ?(.+)$',l)
         if m:
             p=[x.strip() for x in m[2].split('|')]
+            if unit and len(p)==3: p=[sub,p[1],p[2],p[0]]
             if len(p)!=4 or not subj_ok(cid,p[0]): die('학습지 머리줄')
             gd=dict(id=f'gd-{cid}-{take(cid+"%",m[1],ln):02d}',certId=cid,subject=p[0],ref=p[1],stars=int(p[2]),title=p[3],body='',points=[],mnemonic='',isSample=True)
+            if unit: gd['unit']=unit
+            if adv: gd['adv']=True
             if SHARE.get((cid,p[0])): gd['alsoFor']=SHARE[(cid,p[0])]
             guides.append(gd); cur=None; continue
         m=re.match(r'^ox(?:#(\d+))? (.+)$',l)
@@ -104,8 +113,17 @@ for f in FILES:
             cards.append(k); gd=cur=None; continue
         if gd:
             if l.startswith('. '): gd['points'].append(l[2:])
-            elif l.startswith('~ '): gd['mnemonic']=l[2:]
-            else: gd['body']+=l
+            elif l.startswith('~ '): gd['mnemonic']=(gd['mnemonic']+' · ' if gd['mnemonic'] else '')+l[2:]
+            elif l.startswith('= '):
+                t=l[2:].split(' :: ')
+                if len(t)!=2: die('공식은 ‘= 이름 :: 식’이어야 합니다')
+                gd.setdefault('formulas',[]).append([t[0].strip(),t[1].strip()])
+            elif l.startswith('! '): gd.setdefault('traps',[]).append(l[2:])
+            elif l.startswith('Q '): gd.setdefault('examples',[]).append([l[2:],''])
+            elif l.startswith('A '):
+                if not gd.get('examples') or gd['examples'][-1][1]: die('예제(Q)가 없는 풀이')
+                gd['examples'][-1][1]=l[2:]
+            else: gd['body']+=('\n' if gd['body'] and unit else '')+l
             continue
         if not cur: die('어디에 속하는 줄인지 모르겠습니다')
         if l[:2] in ('+ ','- '):
@@ -129,6 +147,20 @@ HAN=re.compile(r'[\u3400-\u9fff\uf900-\ufaff]')
 for k in (questions,guides,oxs,cards,cmps,certs):
     for x in k:
         if HAN.search(json.dumps(x,ensure_ascii=False)): sys.exit('한자가 들어 있습니다: '+json.dumps(x,ensure_ascii=False)[:160])
+def braces(o,w):
+    if isinstance(o,str):
+        d=0
+        for ch in o:
+            d+=(ch=='{')-(ch=='}')
+            if d<0: break
+        if d: sys.exit('괄호가 맞지 않습니다: '+w+' | '+o[:120])
+        for m in re.finditer(r'\\(.)',o):
+            if m[1] not in 'fr': sys.exit('모르는 수식 기호: '+w+' | '+o[:120])
+        if re.search(r'\\f(?!\{)|\\r(?!\{)',o): sys.exit('수식 꼴이 틀렸습니다: '+w+' | '+o[:120])
+    elif isinstance(o,(list,tuple)): [braces(x,w) for x in o]
+for g in guides: [braces(g.get(k),g['id']+' '+g['title']) for k in ('title','body','points','formulas','traps','examples','mnemonic')]
+for g in guides:
+    if any(not a for _,a in g.get('examples',())): sys.exit('풀이가 없는 예제: '+g['title'])
 inc=lambda x,c:x['certId']==c or any(a['certId']==c for a in x.get('alsoFor',()))
 for c in certs:
     n=sum(inc(q,c['id']) for q in questions)
@@ -164,8 +196,13 @@ def fill(**k):
 DESC='기능사·기능사급·산업기사 필기를 준비하는 통합 CBT 학습실. 개념 학습지, OX 퀴즈, 실전 모의고사, 회독과 오답노트, 문제은행 확장을 한곳에서 제공합니다.'
 if AR.artifact:
     js=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-    wr(fill(HEAD='<meta name="claude:search" content="기능사 20종, 기능사급 2종, 산업기사 11종의 필기를 공부하는 통합 CBT 학습실. 개념 학습지, OX 퀴즈, 큐넷형 모의고사, 회독과 오답노트, 암기카드, 문제은행 가져오기를 남색과 황동색 화면에서 쓸 수 있다.">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">',
+    wr(fill(HEAD='<meta name="claude:search" content="기능사 20종, 기능사급 2종, 산업기사 13종의 필기를 공부하는 통합 CBT 학습실. 장별 개념 학습지와 공식, 회차별 기출, OX 퀴즈, 큐넷형 모의고사, 회독과 오답노트, 암기카드, 문제은행 가져오기를 남색과 황동색 화면에서 쓸 수 있다.">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">',
       CSS='<style>'+css+'</style>',BODY='<script id="off-data" type="application/json">'+js+'</script>\n<script>'+bundle('artifact')+'</script>'),os.path.abspath(AR.artifact)); print('아티팩트용',AR.artifact,round(os.path.getsize(AR.artifact)/1024),'KB')
+    # 아티팩트는 본인만 열 수 있으므로 기출 묶음을 평문으로 곁에 둔다(bank/가 없으면 이미 올라가 있는 파일을 그대로 쓴다)
+    pl=os.path.join(ROOT,'bank','plain'); bd=os.path.join(os.path.dirname(os.path.abspath(AR.artifact)),'bank')
+    if os.path.isdir(pl):
+        os.makedirs(bd,exist_ok=True)
+        for x in os.listdir(pl): wr(rd(pl,x),bd,x)
 
 # ---- 웹앱 ----
 conf=json.loads(rd(SRC,'config.json'))
@@ -190,7 +227,8 @@ for fn in os.listdir(os.path.join(ROOT,'data')):
 SB='<div id="sb" aria-hidden="true"></div><script>(()=>{const r=document.documentElement;if(!r.classList.contains("ios"))return;let b=document.getElementById("sb"),c=getComputedStyle(b).backgroundColor;const f=()=>{const n=getComputedStyle(b).backgroundColor;if(n!==c){c=n;const x=b.cloneNode();b.replaceWith(x);b=x}};new MutationObserver(f).observe(r,{attributes:true});matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>setTimeout(f,60))})()</script>\n'
 W=fill(HEAD=head+'\n<script>if(navigator.standalone)document.documentElement.classList.add("ios")</script>\n',CSS='<style>'+face+css+'</style>',BODY='<script>window.NTQ_CONF='+mini({**conf,'v':'__V__'}).replace('<','\\u003c')+'</script>\n<script>'+bundle('web')+'</script>').replace('<body>\n','<body>\n'+SB,1)
 h16=lambda b:hashlib.sha256(b).hexdigest()[:16]
-files=['app.webmanifest','fb.js']+sorted(out)+['fonts/'+x for x in('ExtraSans-400.woff2','ExtraSans-700.woff2','IBMPlexSansKR-400.woff2','IBMPlexSansKR-500.woff2','IBMPlexSansKR-700.woff2')]+sorted('icons/'+x for x in os.listdir(os.path.join(ROOT,'icons')))
+PV=os.path.join(ROOT,'priv')
+files=['app.webmanifest','fb.js']+sorted(out)+(['priv/'+x for x in sorted(os.listdir(PV))] if os.path.isdir(PV) else [])+['fonts/'+x for x in('ExtraSans-400.woff2','ExtraSans-700.woff2','IBMPlexSansKR-400.woff2','IBMPlexSansKR-500.woff2','IBMPlexSansKR-700.woff2')]+sorted('icons/'+x for x in os.listdir(os.path.join(ROOT,'icons')))
 F={}
 for p in files:
     b=open(os.path.join(ROOT,p),'rb').read(); F[p]=[h16(b),len(b)]
