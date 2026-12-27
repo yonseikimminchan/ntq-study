@@ -1,7 +1,7 @@
 /* ========== 웹앱 전용: 오프라인 저장, 자동 업데이트, 설치, 계정 화면 ========== */
 const HOME = new URL('./', location.href.split('#')[0]).href;
 const MIME = {json:'application/json', html:'text/html; charset=utf-8', js:'text/javascript', woff2:'font/woff2', png:'image/png', webmanifest:'application/manifest+json'};
-const APP = {ok:'serviceWorker' in navigator && 'caches' in window && !!(window.crypto && crypto.subtle), act:null, next:null, busy:false, pc:0, err:'', at:0};
+const APP = {ok:'serviceWorker' in navigator && 'caches' in window && !!(window.crypto && crypto.subtle), act:null, next:null, busy:false, pc:0, err:'', at:0, okAt:0, x:null};
 const inst = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let askInst = null;
@@ -13,7 +13,10 @@ const writeM = async (n, j) => (await mCache()).put(HOME + n, new Response(JSON.
 const hex = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 8).map(x => x.toString(16).padStart(2, '0')).join('');
 const openX = () => !!(St.docs.ui || {}).xk;                  // 잠긴 기출은 여는 코드를 넣은 기기만 미리 받는다
 const sizeOf = m => Object.entries(m.f).reduce((a, [p, x]) => a + (openX() || !/\.enc$/.test(p) ? x[1] : 0), 0);
+const verT = m => 'V' + (m ? m.ver || '' : OFF.meta.bankVersion);
 const mb = n => (n / 1048576).toFixed(1) + 'MB';
+/* 기출 묶음이 이 기기에 모두 저장됐는지: null 코드 없음, 0~1 저장된 비율 */
+async function checkX(){ const m = APP.next || APP.act; if (!m || !openX()){ APP.x = null; return; } const have = new Set((await (await fCache()).keys()).map(q => q.url)), L = Object.entries(m.f).filter(([p]) => /\.enc$/.test(p)); APP.x = L.length ? L.filter(([p, x]) => have.has(HOME + p + '?h=' + x[0])).length / L.length : null; }
 /* 지금 화면에 떠 있는 판(NTQ_CONF.v)을 오프라인에서 쓸 판으로 정한다 */
 async function useNow(m){ if (!APP.act || APP.act.v !== m.v){ await writeM('__active', m); APP.act = m; navigator.serviceWorker.controller?.postMessage('fresh'); } if (APP.next){ await (await mCache()).delete(HOME + '__next'); APP.next = null; } }
 async function appInit(){
@@ -21,7 +24,7 @@ async function appInit(){
   if (!APP.ok) return;
   navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(async () => { if (!(await navigator.serviceWorker.getRegistration().catch(() => null))){ APP.ok = false; paintApp(); } });
   APP.act = await readM('__active').catch(() => null); APP.next = await readM('__next').catch(() => null);
-  if (APP.next && APP.next.v === NTQ_CONF.v) await useNow(APP.next); bar(); paintApp();
+  if (APP.next && APP.next.v === NTQ_CONF.v) await useNow(APP.next); await checkX().catch(() => {}); bar(); paintApp();
   const save = navigator.connection && navigator.connection.saveData;
   if (APP.act || inst() || !save) setTimeout(() => getApp(), 1500);
   addEventListener('online', () => getApp());
@@ -40,8 +43,8 @@ async function getApp(say){
     await Promise.all(Array.from({length:6}, one));
     if (NTQ_CONF.v === m.v) await useNow(m); else if (!APP.next || APP.next.v !== m.v){ await writeM('__next', m); APP.next = m; }
     const keep = new Set([APP.act, APP.next].filter(Boolean).flatMap(q => Object.entries(q.f).map(([p, x]) => url(p, x)))); for (const q of await c.keys()) if (!keep.has(q.url)) await c.delete(q);
-    navigator.storage?.persist?.().catch(() => {});
-    if (say) toast(APP.next ? '새 내용을 받았습니다. ‘지금 적용’을 누르세요.' : '이미 최신입니다.');
+    navigator.storage?.persist?.().catch(() => {}); APP.okAt = Date.now(); await checkX();
+    if (say) toast(APP.next ? `새 버전(${verT(APP.next)})을 받았습니다. ‘지금 적용’을 누르세요.` : `최신 버전입니다 (${verT()}).`);
   } catch(e){ console.warn(e); APP.err = e.message === 'spread' ? '새 자료가 아직 퍼지는 중입니다. 몇 분 뒤 다시 받습니다.' : '내려받기가 끊겼습니다. 다음에 이어서 받습니다.'; if (say) toast(APP.err); clearTimeout(APP.rt); APP.rt = setTimeout(() => getApp(), 18e4); }
   APP.busy = false; paintApp(); bar();
 }
@@ -49,7 +52,7 @@ async function getApp(say){
 /* 위쪽 알림 줄 */
 function bar(){
   const e = $('appbar'); if (!e) return; const g = St.uid && !St.relog ? guestN() : 0;
-  const v = APP.next ? [`새 내용이 준비됐습니다. ${APP.next.note || ''}`, 'appgo', '지금 적용'] : St.relog ? ['로그인이 풀렸습니다. 기록은 이 기기에 남아 있습니다.', 'gome', '다시 로그인'] : g ? [`로그인 전에 쌓은 기록 ${g}개가 이 기기에 있습니다.`, 'guest', '내 계정에 합치기'] : !inst() && !lsJ('ntq-noi', 0) ? ['홈 화면에 추가하면 앱처럼 열리고 인터넷 없이도 볼 수 있습니다.', 'gome', '방법 보기'] : null;
+  const v = APP.next ? [`새 버전(${verT(APP.next)})이 준비됐습니다. ${APP.next.note || ''}`, 'appgo', '지금 적용'] : St.relog ? ['로그인이 풀렸습니다. 기록은 이 기기에 남아 있습니다.', 'gome', '다시 로그인'] : g ? [`로그인 전에 쌓은 기록 ${g}개가 이 기기에 있습니다.`, 'guest', '내 계정에 합치기'] : !inst() && !lsJ('ntq-noi', 0) ? ['홈 화면에 추가하면 앱처럼 열리고 인터넷 없이도 볼 수 있습니다.', 'gome', '방법 보기'] : null;
   e.hidden = !v; e.innerHTML = v ? `<div class="wrap"><p>${esc(v[0])}</p><button class="btn gold" data-a="${v[1]}">${v[2]}</button><button class="btn" data-a="barx">닫기</button></div>` : '';
 }
 
@@ -58,10 +61,10 @@ const FERR = {'auth/invalid-credential':'이메일이나 비밀번호가 맞지 
 const ferr = e => { console.warn(e); return FERR[e && e.code] || (navigator.onLine ? '처리하지 못했습니다. 잠시 뒤 다시 해 주세요.' : '인터넷에 연결한 뒤 다시 해 주세요.'); };
 const pwF = (id, l, ac, n = 6) => `<label>${l}<input id="${id}" type="password" autocomplete="${ac}" minlength="${n}" required></label>`;
 const appH = () => { const m = APP.act; if (!APP.ok) return '<p>이 브라우저에서는 오프라인 저장을 쓸 수 없습니다. Safari나 Chrome에서 열어 주세요.</p>';
-  return `<p><b>${APP.busy && !m ? `내려받는 중 ${APP.pc}%` : APP.next ? '새 내용이 준비됐습니다' : m ? '최신 내용이 저장되어 있습니다' : '아직 내려받지 않았습니다'}</b></p>${APP.busy && APP.pc && APP.pc < 100 ? `<div class="bar"><i style="width:${APP.pc}%"></i></div>` : ''}
-  <p class="mut" style="margin:.4em 0 0">${m ? `지금 판: ${esc(m.b)} (${mb(sizeOf(m))}). 인터넷 없이도 열립니다.` : '잠시 기다리면 자동으로 저장됩니다.'}${APP.next ? `<br>새 판: ${esc(APP.next.b)} ${esc(APP.next.note || '')}` : ''}</p>${APP.err ? `<p class="mut">${esc(APP.err)}</p>` : ''}
-  <div class="row" style="margin-top:14px">${APP.next ? '<button class="btn gold" data-a="appgo">지금 적용</button>' : ''}<button class="btn" data-a="appchk" ${APP.busy ? 'disabled' : ''}>새 내용 확인</button></div>`; };
-const paintApp = () => { const e = $('appst'); if (e) e.innerHTML = appH(); };
+  return `<p><b>${APP.busy && !m ? `내려받는 중 ${APP.pc}%` : APP.next ? `새 버전(${verT(APP.next)})이 준비됐습니다` : m ? `${verT()} 최신 버전이 저장되어 있습니다` : '아직 내려받지 않았습니다'}</b></p>${APP.busy && APP.pc && APP.pc < 100 ? `<div class="bar"><i style="width:${APP.pc}%"></i></div>` : ''}
+  <p class="mut" style="margin:.4em 0 0">${m ? `지금 판: ${esc(m.b)} (${mb(sizeOf(m))}). 인터넷 없이도 열립니다.` : '잠시 기다리면 자동으로 저장됩니다.'}${APP.next ? `<br>새 판: ${esc(APP.next.b)} ${esc(APP.next.note || '')}` : ''}</p><p style="margin:.6em 0 0">${GX.index && !(GX.index.sets || []).length ? '' : APP.x == null ? '<b>기출이 잠겨 있습니다.</b> 여는 코드를 넣으면 기출까지 저장합니다.' : APP.x < 1 ? '<b>기출을 받는 중입니다.</b> 이 화면을 잠시 열어 두세요.' : '<b>기출까지 모두 저장되어 있습니다.</b>'}</p>${APP.err ? `<p class="mut">${esc(APP.err)}</p>` : ''}
+  <div class="row" style="margin-top:14px">${APP.next ? '<button class="btn gold" data-a="appgo">지금 적용</button>' : ''}<button class="btn" data-a="appchk" ${APP.busy ? 'disabled' : ''}>업데이트 확인</button>${APP.x == null ? '<button class="btn" data-a="xkgo">기출 코드 넣기</button>' : ''}</div>`; };
+const paintApp = () => { const e = $('appst'); if (e) e.innerHTML = appH(); if ($('verbar')) bump(); };
 const instH = () => inst() ? '<p><b>설치되어 있습니다.</b> 홈 화면의 아이콘으로 열면 됩니다.</p>' : askInst ? '<p>설치하면 주소창 없이 전체 화면으로 열립니다.</p><button class="btn pri" data-a="insgo">앱 설치</button>' : isIOS ? '<ol class="stp"><li>브라우저의 <b>공유 버튼</b>(네모에서 화살표가 올라가는 모양)을 누릅니다.</li><li>목록을 내려 <b>홈 화면에 추가</b>를 누르고 <b>추가</b>를 누릅니다.</li><li>홈 화면의 아이콘으로 다시 열어 로그인합니다.</li></ol><p class="mut">아이폰은 브라우저와 홈 화면 앱의 저장 공간이 다릅니다. 로그인은 홈 화면 앱에서 하세요.</p>' : '<ol class="stp"><li>브라우저 메뉴(⋮)를 엽니다.</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.</li></ol>';
 function acctH(){
   if (!FBC) return '<p><b>계정 기능을 준비하고 있습니다.</b></p><p class="mut">지금은 기록이 이 기기에만 저장됩니다. 계정이 열리면 그대로 옮길 수 있습니다.</p>';
@@ -91,6 +94,7 @@ function me(){
   sync();
 }
 const A = {
+  xkgo: () => goPast(),
   gome: () => { location.hash = 'me'; }, guest: () => takeGuest(), appgo: () => { flush(); try { if (st.run) sessionStorage.setItem('ntq-res', '1'); } catch(e){} location.reload(); }, appchk: () => getApp(true), barx: () => { $('appbar').hidden = true; if (!APP.next && !St.relog) lsS('ntq-noi', 1); },
   insgo: async () => { if (!askInst) return; askInst.prompt(); await askInst.userChoice; askInst = null; meDraw(); }, pvgo: () => { const e = $('pv'); e.open = true; e.scrollIntoView({block:'start'}); },
   amode: (b, d) => { const em = $('acem').value; st.am = d.k; me(); $('acem').value = em; }, syncgo: () => syncNow(true),
@@ -99,7 +103,10 @@ const A = {
   recget: () => { let d; try { d = JSON.parse($('recin').value.trim()).ntqBackup; } catch(e){} if (!d || typeof d !== 'object') return toast('기록 내용이 맞지 않습니다. 처음부터 끝까지 복사했는지 확인해 주세요.'); const n = joinAll(d); afterLoad(); syncNow(); toast(`기록 ${n}개를 합쳤습니다.`); }
 };
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b, b.dataset); });
-const WEB = {me, bar, fetchAll:() => getApp()};
+/* 첫 화면의 버전 줄 */
+const verS = () => ({t:APP.next ? `새 버전(${verT(APP.next)})이 준비됐습니다` : APP.busy ? (APP.pc && APP.pc < 100 ? `내려받는 중 ${APP.pc}%` : '새 버전을 확인하는 중') : !navigator.onLine ? '오프라인으로 보는 중' : APP.err ? '새 버전을 확인하지 못했습니다' : APP.okAt ? `최신 버전입니다 · ${nowS(new Date(APP.okAt))} 확인` : '새 버전을 확인하는 중',
+  next:!!APP.next, busy:APP.busy, x:APP.x, ok:APP.ok, saved:!!APP.act});
+const WEB = {me, bar, fetchAll:() => getApp(), ver:verS, check:() => getApp(true), apply:() => A.appgo()};
 function leave(){ const u = St.uid; St.uid = null; St.relog = false; clearTimeout(svT); svT = 0; clearTimeout(pT); if (u) lsS(skey(u), null); dropRun(); St.load(null); afterLoad(); bar(); meDraw(); }
 document.addEventListener('submit', async ev => {
   const f = ev.target; if (!/^(acform|pwform|delform)$/.test(f.id)) return; ev.preventDefault(); const b = f.querySelector('[type=submit]'); b.disabled = true;

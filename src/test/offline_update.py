@@ -13,7 +13,7 @@ try:
     cx=b.new_context(viewport={'width':1280,'height':900}); pg=cx.new_page()
     pg.on('pageerror',lambda e:errs.append('E '+str(e))); pg.on('console',lambda m:errs.append(m.type+' '+m.text) if m.type in('error','warning') else None)
     pg.goto(U); pg.wait_for_selector('#shell'); ok(pg.locator('main').inner_text().count('기초 패스')>=33,'종목 33장'); pg.screenshot(path=SH+'/home.png')
-    pg.evaluate("location.hash='me'"); pg.wait_for_selector('#appst:has-text("최신 내용이 저장")',timeout=20000); print(pg.inner_text('#appst')); pg.screenshot(path=SH+'/me.png',full_page=True)
+    pg.evaluate("location.hash='me'"); pg.wait_for_selector('#appst:has-text("최신 버전이 저장")',timeout=20000); print(pg.inner_text('#appst')); pg.screenshot(path=SH+'/me.png',full_page=True)
     ok(pg.evaluate("[...document.fonts].filter(f=>f.status==='loaded').length")>0,'글꼴 로드'); print(pg.evaluate("[...document.fonts].filter(f=>f.status==='loaded'||f.status==='error').map(f=>f.family+' '+f.weight+' '+f.status).join(' | ')"))
     for v in('home','study','drill','exam','notes','hub','settings','me'):
       for w in(1280,375):

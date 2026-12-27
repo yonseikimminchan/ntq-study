@@ -167,7 +167,7 @@ for c in certs:
     if n<2 or not any(inc(g,c['id']) for g in guides): sys.exit('자료가 비어 있는 종목 '+c['name'])
 print('종목',len(certs),'문항',len(questions),'학습지',len(guides),'OX 지문',len(oxs)+sum(4 if q['choiceOX'] else len(q['boxJudgements']) for q in questions),'카드',len(cards),'비교표',len(cmps),'| 정답 위치',dict(Counter(q['answerIndex'] for q in questions)))
 print('종목별(공통 단원 포함)',' '.join(f"{c['short']}{sum(inc(q,c['id']) for q in questions)}" for c in certs))
-meta=dict(appName='국가기술자격 통합 학습실',bankVersion=rd(C,'VERSION').strip(),updatedAt=datetime.date.today().isoformat(),
+meta=dict(appName='국가기술자격 통합 학습실',bankVersion=rd(C,'VERSION').strip(),changes=json.loads(rd(C,'changes.json')),updatedAt=datetime.date.today().isoformat(),
   source='고용노동부 공고 제2026-518호(2027년도 국가기술자격 검정시행계획), 한국방송통신전파진흥원 2027년 시험일정, 한국정보통신자격협회 검정 안내')
 data=dict(meta=meta,certs=certs,packs=PACK,schedule=SCH,guides=guides,questions=questions,oxItems=oxs,cards=cards,compareTables=cmps)
 sp=importlib.util.spec_from_file_location('verify',os.path.join(SRC,'verify.py')); vm=importlib.util.module_from_spec(sp); sp.loader.exec_module(vm)
@@ -188,7 +188,7 @@ def bundle(kind):
     return rd(out).replace('</script','<\\/script')
 def styles(kind):
     out=os.path.join(TMP,kind+'.css'); run(os.path.join(BIN,'tailwindcss'),'-c',os.path.join(P,'tailwind.config.cjs'),'-i',os.path.join(P,'app.css'),'-o',out,'--minify'); return rd(out)
-css=styles('all'); page=rd(P,'page.html'); mini=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
+css=styles('all'); page=rd(P,'page.html').replace('<!--VER-->','V'+meta['bankVersion']); mini=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 def fill(**k):
     h=page
     for a,b in k.items(): assert h.count(f'<!--{a}-->')==1,a; h=h.replace(f'<!--{a}-->',b)
@@ -237,5 +237,5 @@ old=json.loads(rd(ROOT,'files.json')) if os.path.exists(os.path.join(ROOT,'files
 now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
 if old.get('v')==v: print('바뀐 내용이 없습니다. 판',v)
 else:
-    wr(json.dumps({'v':v,'b':f'{now.year}. {now.month}. {now.day}. {now:%H:%M}','note':AR.note,'f':F},ensure_ascii=False,separators=(',',':')),ROOT,'files.json')
+    wr(json.dumps({'v':v,'ver':meta['bankVersion'],'b':f'{now.year}. {now.month}. {now.day}. {now:%H:%M}','note':AR.note,'f':F},ensure_ascii=False,separators=(',',':')),ROOT,'files.json')
     ch=[p for p in F if old.get('f',{}).get(p)!=F[p]]; print('새 판',v,'| 바뀐 파일',len(ch),'개',round(sum(F[p][1] for p in ch)/1024),'KB |',', '.join(ch[:8])+(' …' if len(ch)>8 else ''))
