@@ -186,7 +186,9 @@ for i in parts: out[f'data/{i}.json']=mini({k:[x for x in v if x['certId']==i] f
 for k,t in out.items(): wr(t,ROOT,k)
 for fn in os.listdir(os.path.join(ROOT,'data')):
     if f'data/{fn}' not in out: os.remove(os.path.join(ROOT,'data',fn))
-W=fill(HEAD=head,CSS='<style>'+face+css+'</style>',BODY='<script>window.NTQ_CONF='+mini({**conf,'v':'__V__'}).replace('<','\\u003c')+'</script>\n<script>'+bundle('web')+'</script>')
+# 상태바 띠(iPhone·iPad 홈 화면 앱에서만 보인다. app.css의 #sb)
+SB='<div id="sb" aria-hidden="true"></div><script>(()=>{const r=document.documentElement;if(!r.classList.contains("ios"))return;let b=document.getElementById("sb"),c=getComputedStyle(b).backgroundColor;const f=()=>{const n=getComputedStyle(b).backgroundColor;if(n!==c){c=n;const x=b.cloneNode();b.replaceWith(x);b=x}};new MutationObserver(f).observe(r,{attributes:true});matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>setTimeout(f,60))})()</script>\n'
+W=fill(HEAD=head+'\n<script>if(navigator.standalone)document.documentElement.classList.add("ios")</script>\n',CSS='<style>'+face+css+'</style>',BODY='<script>window.NTQ_CONF='+mini({**conf,'v':'__V__'}).replace('<','\\u003c')+'</script>\n<script>'+bundle('web')+'</script>').replace('<body>\n','<body>\n'+SB,1)
 h16=lambda b:hashlib.sha256(b).hexdigest()[:16]
 files=['app.webmanifest','fb.js']+sorted(out)+['fonts/'+x for x in('ExtraSans-400.woff2','ExtraSans-700.woff2','IBMPlexSansKR-400.woff2','IBMPlexSansKR-500.woff2','IBMPlexSansKR-700.woff2')]+sorted('icons/'+x for x in os.listdir(os.path.join(ROOT,'icons')))
 F={}

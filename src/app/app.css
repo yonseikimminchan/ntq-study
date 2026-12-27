@@ -63,3 +63,10 @@
   .printarea article{break-inside:avoid;margin-bottom:5mm;border-bottom:1px solid #ccc;padding-bottom:3mm}.printarea ol{padding-left:0;list-style:none}
   @page{margin:14mm 12mm}
 }
+/* iPhone·iPad 홈 화면 앱: 상태바 바로 밑에 화면 폭을 채우는 고정된 단색 띠(11px 이상)가 있으면 iOS가 흐림 효과를 없애고 상태바를 그 색으로 칠한다. 없거나 투명하면 맨 위 내용이 흐려진다. */
+#sb{display:none}
+.ios{--st:calc(12px + env(safe-area-inset-top,0px))}
+.ios #sb{display:block;position:fixed;inset:0 0 auto 0;height:var(--st);background-color:var(--navy);z-index:80;pointer-events:none}
+.ios .safet{padding-top:var(--st)}.ios .safet8{padding-top:calc(8px + var(--st))}.ios nav[aria-label="주 메뉴"]{padding-top:var(--st)}
+.ios .sticky.top-\[57px\]{top:calc(57px + var(--st))}.ios .sticky.top-20{top:calc(5rem + var(--st))}
+@media print{.ios #sb{display:none}}
