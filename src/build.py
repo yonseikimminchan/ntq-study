@@ -119,6 +119,18 @@ for f in FILES:
                 if len(t)!=2: die('공식은 ‘= 이름 :: 식’이어야 합니다')
                 gd.setdefault('formulas',[]).append([t[0].strip(),t[1].strip()])
             elif l.startswith('! '): gd.setdefault('traps',[]).append(l[2:])
+            elif re.match(r'^>[cjpsht]( |$)',l):   # 코드: >c C, >j Java, >p Python, >s SQL, >h HTML, >t 그 밖. 예제(Q) 뒤에 오면 그 예제의 코드
+                lang={'c':'C','j':'Java','p':'Python','s':'SQL','h':'HTML·CSS·JS','t':''}[l[1]]; ex=gd.get('examples') or []
+                k=ex[-1] if ex and not ex[-1][1] else None
+                if k is not None:
+                    if len(k)==2: k.append([lang,l[3:]])
+                    else: k[2][1]+='\n'+l[3:]
+                elif gd.get('code'): gd['code'][1]+='\n'+l[3:]
+                else: gd['code']=[lang,l[3:]]
+            elif l.startswith('| '):               # 표: 첫 줄은 머리글
+                row=[x.strip() for x in l[2:].split(' | ')]
+                if gd.get('table') and len(gd['table'][0])!=len(row): die('표의 칸 수가 다릅니다')
+                gd.setdefault('table',[]).append(row)
             elif l.startswith('Q '): gd.setdefault('examples',[]).append([l[2:],''])
             elif l.startswith('A '):
                 if not gd.get('examples') or gd['examples'][-1][1]: die('예제(Q)가 없는 풀이')
@@ -158,9 +170,10 @@ def braces(o,w):
             if m[1] not in 'fr': sys.exit('모르는 수식 기호: '+w+' | '+o[:120])
         if re.search(r'\\f(?!\{)|\\r(?!\{)',o): sys.exit('수식 꼴이 틀렸습니다: '+w+' | '+o[:120])
     elif isinstance(o,(list,tuple)): [braces(x,w) for x in o]
-for g in guides: [braces(g.get(k),g['id']+' '+g['title']) for k in ('title','body','points','formulas','traps','examples','mnemonic')]
+for g in guides: [braces(g.get(k),g['id']+' '+g['title']) for k in ('title','body','points','formulas','traps','table','mnemonic')]
 for g in guides:
-    if any(not a for _,a in g.get('examples',())): sys.exit('풀이가 없는 예제: '+g['title'])
+    [braces(e[:2],g['id']+' '+g['title']) for e in g.get('examples',())]
+    if any(not e[1] for e in g.get('examples',())): sys.exit('풀이가 없는 예제: '+g['title'])
 inc=lambda x,c:x['certId']==c or any(a['certId']==c for a in x.get('alsoFor',()))
 for c in certs:
     n=sum(inc(q,c['id']) for q in questions)
