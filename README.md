@@ -46,7 +46,10 @@ python3 src/exam/extract.py '전기산업기사*'   # bank/pdf 의 PDF에서 문
 python3 src/exam/bank.py                      # 정리, 중복 묶기, 단원 나누기, 잠그기
 python3 src/build.py --note "…"
 python3 src/test/exam_bank.py                 # 잠금·풀기·오프라인 확인(bank/code.txt 필요)
+python3 src/exam/keep.py pack                 # 작업 자료를 잠가 keep/ 에 보관
 ```
+
+새로 받은 저장소에서는 먼저 `python3 src/exam/keep.py restore 여는코드`로 `bank/`를 되살립니다. 앱은 `keep/`을 내려받지 않습니다.
 
 단원 학습지는 `@ 과목 | 장`(기사 심화는 `@!`) 아래에 `%% 제목 | 개념 | 별`로 적고, `= 이름 :: 식`(공식), `. `(포인트), `! `(함정), `Q `/`A `(예제), `~ `(암기) 줄을 붙입니다. 수식은 `\f{분자}{분모}`, `\r{근호}`, `^{}`, `_{}`로 적습니다.
 
