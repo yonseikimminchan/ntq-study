@@ -59,6 +59,8 @@ def rname(d):
     y,m,a=int(d[:4]),int(d[4:6]),int(d[6:])
     if m>12: return (f'{y}년판 모의 12회(다른 판)','mock')
     return (f'{y}년판 모의 {m}회','mock') if y>=2027 else (f'{y}년 {m}월 {a}일 기출','past')
+# 문제집 관리자가 문항 끝에 붙인 오류 신고 안내(정답이 적혀 있기도 하다)는 문제에서 뺀다
+NOTE=re.compile(r'\((?=[^()]*(?:오류\s?신고|복원 오류|문제 오류))[^()]*\)')
 def build(fid):
     F=FAM[fid]; files={}
     for p in sorted(glob.glob(os.path.join(RAW,F['file']+'2*.json'))):
@@ -70,23 +72,25 @@ def build(fid):
         if d not in files: continue
         A=json.load(open(files[d]['교사용'])) if '교사용' in files[d] else None; H=json.load(open(files[d]['해설집'])) if '해설집' in files[d] else None; base=A or H; ids=[]
         for n,q in enumerate(base['q']):
-            fx=FIX.get(f"{base['name']}-{q['no']}",{}); q={**q,**fx}; ch=[tidy(c['t']) for c in q['ch']]; ans=q['ans'][0] if q['ans'] else keys.get(d,[None]*200)[q['no']-1]
+            fx=FIX.get(f"{base['name']}-{q['no']}",{}); q={**q,**fx}
+            if fx.get('drop'): LOG.append((fid,d,q['no'],'복원되지 않아 뺀 문항')); continue
+            ch=[tidy(c['t']) for c in q['ch']]; ans=q['ans'][0] if q['ans'] else keys.get(d,[None]*200)[q['no']-1]
             if len(ch)!=4 or ans is None: LOG.append((fid,d,q['no'],'선지·정답 이상')); continue
             x=''
             if H:
                 h=H['q'][n]
                 if fuzz.ratio(key(h['stem']),key(q['stem']))<55: LOG.append((fid,d,q['no'],'해설집과 문제가 다름'))
                 else: x=expl(h['exp'])
-            stem=tidy(q['stem']); gi=imgs(q['img'],store); ci=[(imgs(c.get('img') or [],store) or [None])[0] for c in q['ch']]
-            k=key(stem); kc=''.join(sorted(key(c) for c in ch)); at=key(ch[ans]) or str(ci[ans]); raw=q['sub']; hit=None
+            full=tidy(q['stem']); stem=tidy(NOTE.sub('',q['stem'])); gi=imgs(q['img'],store); ci=[(imgs(c.get('img') or [],store) or [None])[0] for c in q['ch']]
+            k=key(full); kc=''.join(sorted(key(c) for c in ch)); at=key(ch[ans]) or str(ci[ans]); raw=q['sub']; hit=None
             for o in idx[raw]:
-                if o['_d']==digs(stem+' '+' '.join(sorted(ch))) and o['_g']==len(gi) and fuzz.ratio(o['_k'],k)>=92 and fuzz.ratio(o['_c'],kc)>=88 and (not gi and not any(ci) or o['g']==gi): hit=o; break
+                if o['_d']==digs(full+' '+' '.join(sorted(ch))) and o['_g']==len(gi) and fuzz.ratio(o['_k'],k)>=92 and fuzz.ratio(o['_c'],kc)>=88 and (not gi and not any(ci) or o['g']==gi): hit=o; break
             if hit:
                 if fuzz.ratio(hit['_a'],at)<85: LOG.append((fid,d,q['no'],f"같은 문제인데 정답이 다름: {hit['i']} [{hit['o'][hit['a']]}] / [{ch[ans]}]"))
                 hit['r'].append(d); ids.append(hit['i'])
                 if x and len(x)>len(hit['x'])*1.3: hit['x']=x
                 continue
-            o=dict(i=f"x-{fid}-{d[2:]}-{q['no']:03d}",s=raw,q=stem,o=ch,a=ans,x=x,g=gi,r=[d],_k=k,_c=kc,_a=at,_d=digs(stem+' '+' '.join(sorted(ch))),_g=len(gi))
+            o=dict(i=f"x-{fid}-{d[2:]}-{q['no']:03d}",s=raw,q=stem,o=ch,a=ans,x=x,g=gi,r=[d],_k=k,_c=kc,_a=at,_d=digs(full+' '+' '.join(sorted(ch))),_g=len(gi))
             if any(ci): o['h']=ci
             Q.append(o); idx[raw].append(o); ids.append(o['i'])
         nm,kd=rname(d); rounds.append(dict(id=f'{fid}-{d}',d=d,name=nm,kind=kd,q=ids))
