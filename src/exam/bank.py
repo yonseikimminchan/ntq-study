@@ -30,6 +30,7 @@ def tidy(t):
     return re.sub(r'\s+',' ',t).strip()
 def expl(t):
     t=FOOT.sub('',t)
+    t=re.sub(r'아래와 같은 오류 ?신고가 있었습니다.*','',t,flags=re.S)
     t=re.sub(r'\[\s*해설\s*작성자\s*[:：]?[^\]]*\]?','\x02',t); t=re.sub(r'\[(추가|관리자|오류)[^\]]{0,60}\]','\x02',t)
     return '\n'.join(x for x in (tidy(p) for p in t.split('\x02')) if x)[:1200]
 key=lambda s:re.sub(r'[\W_]','',re.sub(r'[\^_]\{([^}]*)\}',r'\1',s)).lower()
@@ -117,13 +118,13 @@ def build(fid):
         if 'a' in e: o['a']=e['a']; o['fix']=1
         if e.get('w'): o['w']=e['w']
         if e.get('q'): o['q']=e['q']
-        if o['s'] in F.get('adv',()): o['v']=1
+        if o['s'] in F.get('adv',()) or o['u'] in F.get('advu',()): o['v']=1
         # 법령 숫자를 묻는 지난 기출에는 지금 기준과 다를 수 있다는 안내를 붙인다
         if 'w' not in o and all(d<'2027' for d in o['r']) and re.search(F.get('law','(?!)'),o['s']+'|'+o['q']) and digs(' '.join(o['o'])): o['w']='시행 당시 기준으로 낸 문제입니다. 법령과 고시의 숫자는 그 뒤 바뀌었을 수 있으니 학습지의 지금 기준과 견주어 보세요.'
         for z in ('_k','_c','_a','_d','_g'): o.pop(z)
         if not o['g']: o.pop('g')
         if not o['x']: o.pop('x')
-    P=dict(fam=fid,name=F['name'],cert=F['cert'],lv=F['lv'],sub=F.get('sub',{}),usub=F.get('usub',{}),also=F.get('also',{}),units={s:[n for n,_ in u] for s,u in un.items()},rounds=sorted(rounds,key=lambda r:(r['kind']!='mock',r['d'] if r['kind']=='mock' else -int(r['d']))),q=Q)
+    P=dict(fam=fid,name=F['name'],cert=F['cert'],lv=F['lv'],sub=F.get('sub',{}),usub=F.get('usub',{}),also=F.get('also',{}),home=F.get('home',{}),units={s:[n for n,_ in u] for s,u in un.items()},rounds=sorted(rounds,key=lambda r:(r['kind']!='mock',r['d'] if r['kind']=='mock' else -int(r['d']))),q=Q)
     used={k for o in Q for k in o.get('g',[])+[z for z in o.get('h',[]) if z]}; store={k:v for k,v in store.items() if k in used}
     jw(os.path.join(PL,fid+'.json'),P); jw(os.path.join(PL,fid+'-img.json'),store)
     print(fid,'회차',len(rounds),'문항',sum(len(r['q']) for r in rounds),'→ 중복 묶음 뒤',len(Q),'| 2번 이상',sum(len(o['r'])>1 for o in Q),'| 해설',sum('x' in o for o in Q),'| 단원 미분류',miss,'| 그림',len(store),round(os.path.getsize(os.path.join(PL,fid+'-img.json'))/1024),'KB | 글',round(os.path.getsize(os.path.join(PL,fid+'.json'))/1024),'KB')
