@@ -16,7 +16,7 @@ UNIT={'㎏':'kg','㎝':'cm','㎜':'mm','㎫':'MPa','㎉':'kcal','㏖':'mol','㎧
 HAN=re.compile(r'[\u3400-\u9fff\uf900-\ufaff]')
 FOOT=re.compile(r'\s*([a-z.]*cbt\.com|w*\.?comcbt|전자문제집 CBT 홈페이지|본 해설집의 저작권|기출문제 및 해설집 다운로드).*',re.S)
 def tidy(t):
-    t=FOOT.sub('',t)
+    t=FOOT.sub('',t); t=re.sub(r'\s*<chal>\s*',' / ',t); t=re.sub(r'<(/?)su([pb])>',lambda m:'}' if m[1] else '^{' if m[2]=='p' else '_{',t)
     t=t.replace('\u200b','').replace('￿','').replace('{{','{ {').replace('\\','₩').replace('│','|')
     for a,b in UNIT.items(): t=t.replace(a,b)
     t=re.sub('['+''.join(SUP)+']+',lambda m:'^{'+''.join(SUP[c] for c in m[0])+'}',t); t=re.sub('['+''.join(SUB)+']+',lambda m:'_{'+''.join(SUB[c] for c in m[0])+'}',t)
