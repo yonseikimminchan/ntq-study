@@ -224,12 +224,12 @@ face=''.join(f"@font-face{{font-family:'IBM Plex Sans KR';font-weight:{w};font-d
 head=f"""<meta name="description" content="{DESC}">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="app.webmanifest">
-<link rel="icon" href="icons/192.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="icon" href="icons/note-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/note-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="기술자격 학습실">
-<meta name="theme-color" content="#0f2942">"""
+<meta name="theme-color" content="#2467bc">"""
 parts=[c['id'] for c in certs]+list(PACK)
 out={'data/core.json':mini(dict(meta=meta,certs=certs,packs=PACK,schedule=SCH,compareTables=cmps,parts=parts))}
 for i in parts: out[f'data/{i}.json']=mini({k:[x for x in v if x['certId']==i] for k,v in(('guides',guides),('questions',questions),('oxItems',oxs),('cards',cards))})

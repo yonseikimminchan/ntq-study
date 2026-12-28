@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""앱 아이콘 만들기(엠블럼을 바꿀 때만 실행). pip install playwright, 크롬 필요"""
+"""앱 아이콘 만들기(아이콘을 바꿀 때만 실행). pip install playwright, 크롬 필요.
+색인 노트: 파랑 #2467bc, 노랑 #ffc72c. 앱 안 로고(App.jsx의 Emblem)와 여는 화면(page.html)도 같은 모양이다."""
 import os
 from playwright.sync_api import sync_playwright
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-T='''<body style="margin:0;width:512px;height:512px;background:%s"><svg width="512" height="512" viewBox="0 0 120 120"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%%" stop-color="#0f2942"/><stop offset="100%%" stop-color="#1a3f63"/></linearGradient><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0%%" stop-color="#e3c57c"/><stop offset="100%%" stop-color="#b08a3c"/></linearGradient></defs>
-%s<g transform="translate(60 60) scale(%s) translate(-60 -60)"><g stroke="#e3c57c" stroke-width="4" stroke-linecap="round" opacity=".55"><path d="M60 15v6M60 99v6M15 60h6M99 60h6"/></g><polygon points="60,24 91,42 91,78 60,96 29,78 29,42" fill="none" stroke="url(#gd)" stroke-width="4.5" stroke-linejoin="round"/><polygon points="60,34 82,47 82,73 60,86 38,73 38,47" fill="rgba(255,255,255,0.06)" stroke="#7eb0ff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="50" cy="40" r="2.6" fill="#6fd6c2"/><circle cx="60" cy="34" r="2.6" fill="#e3c57c"/><circle cx="70" cy="40" r="2.6" fill="#7eb0ff"/><path d="M44 61 L55 72 L78 48" fill="none" stroke="url(#gd)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="61" r="3" fill="#fff"/><circle cx="78" cy="48" r="3" fill="#fff"/></g></svg></body>'''
-CARD='<rect x="6" y="6" width="108" height="108" rx="26" fill="url(#bg)" stroke="url(#gd)" stroke-width="3"/>'; FULL='<rect width="120" height="120" fill="url(#bg)"/>'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); B='#2467bc'
+G=f'''<path d="M80 28H91Q97 28 97 34V39Q97 45 91 45H80Z" fill="#ffc72c"/><path d="M80 51.5H91Q97 51.5 97 57.5V62.5Q97 68.5 91 68.5H80Z" fill="#fff" fill-opacity=".7"/><path d="M80 75H91Q97 75 97 81V86Q97 92 91 92H80Z" fill="#fff" fill-opacity=".42"/><rect x="24" y="21" width="60" height="78" rx="11" fill="#fff"/><path d="M39.5 61L50.5 72L69 49" fill="none" stroke="{B}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'''
+T='<body style="margin:0;background:transparent"><svg width="512" height="512" viewBox="0 0 120 120" style="display:block"><rect width="120" height="120" rx="%s" fill="'+B+'"/><g transform="translate(60 60) scale(%s) translate(-60 -60)">'+G+'</g></svg>'
 os.makedirs(os.path.join(ROOT,'icons'),exist_ok=True)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox'])
-    for name,size,bg,rect,sc in (('180',180,'#0f2942',FULL,1),('192',192,'transparent',CARD,1),('512',512,'transparent',CARD,1),('mask',512,'#0f2942',FULL,.86)):
-        pg=b.new_page(viewport={'width':512,'height':512},device_scale_factor=size/512); pg.set_content(T%(bg,rect,sc)); pg.screenshot(path=os.path.join(ROOT,'icons',name+'.png'),omit_background=True); pg.close()
+    # 180과 mask는 기기가 모서리를 깎으므로 꽉 채운다. mask는 안전 영역(지름 80%) 안에 그림이 들어가게 줄인다
+    for name,size,rx,sc in (('180',180,0,1),('192',192,27,1),('512',512,27,1),('mask',512,0,.86)):
+        pg=b.new_page(viewport={'width':512,'height':512},device_scale_factor=size/512); pg.set_content(T%(rx,sc)); pg.screenshot(path=os.path.join(ROOT,'icons','note-'+name+'.png'),omit_background=True); pg.close()
     b.close()

@@ -64,3 +64,7 @@ python3 src/exam/keep.py pack                 # 작업 자료를 잠가 keep/ �
 5. 다시 빌드해 올리면 앱의 ‘계정·앱’에 로그인 화면이 나타납니다.
 
 글꼴은 SIL Open Font License를 따릅니다(`fonts/OFL.txt`). `fb.js`는 Firebase JS SDK(Apache-2.0)를 묶은 파일입니다.
+
+## 색과 아이콘
+
+아이콘은 색인 노트 모양이고 파랑 `#2467bc`, 노랑 `#ffc72c`를 씁니다. 화면 색은 `src/app/app.css` 맨 위의 세 줄(밝은·다크·세피아)에 모여 있습니다. 아이콘 모양은 세 곳에 있으니 함께 고칩니다: `src/icons.py`(고친 뒤 실행하면 `icons/`가 새로 생김, 모양이 바뀌면 파일 이름도 바꿔야 크롬이 새 아이콘으로 알아봄), `src/app/App.jsx`의 `Emblem`, `src/app/page.html`.
